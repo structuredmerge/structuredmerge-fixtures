@@ -20,9 +20,16 @@ When you add a case, record `runtime` unless the outcome depends on something
 outside the snippet. A verdict above SAFE with identical outcomes is allowed:
 it marks a place where the analyzers are deliberately conservative.
 
-Known gap: both analyzers model visibility as public or not, so a method moving
-between `private` and `protected` is reported as SAFE. Such a case would fail
-this check, so it is recorded here instead of in the corpus.
+Known gaps, recorded here because such cases would fail this check:
+
+- load-time code that changes state a consumer reads through an unrelated
+  class is reported as UNKNOWN, not traced to the call that reads it;
+- an object that reaches the core library through a value the analyzers cannot
+  type (the result of another call, a block argument) is matched by method
+  name only, so a changed `==` or `to_s` on it is UNKNOWN or missed when the
+  consumer never names the method;
+- `method_added`, `const_added` and other hooks besides `inherited`,
+  `included`, `extended` and `prepended` are not followed.
 
 After committing fixture changes, update the fixtures revision in the Rust
 workflows and workflow tests and in the Ruby family's `.structuredmerge/fixtures.lock`.

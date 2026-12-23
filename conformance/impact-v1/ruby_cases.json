@@ -1441,6 +1441,7 @@
     "consumer": "A.new.is_a?(P)",
     "expected": "BEHAVIORAL",
     "expected_kinds": [
+      "body_changed",
       "body_changed"
     ],
     "runtime": [
@@ -1449,6 +1450,511 @@
       },
       {
         "returns": false
+      }
+    ]
+  },
+  {
+    "label": "rescue clause after reparenting an error class",
+    "before": "class P<StandardError;end;class Q<StandardError;end;class A<P;end",
+    "after": "class P<StandardError;end;class Q<StandardError;end;class A<Q;end",
+    "consumer": "begin; raise A; rescue P; 1; rescue Q; 2; end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "error class detached from its parent",
+    "before": "class E<StandardError;end;class F<E;end",
+    "after": "class E<StandardError;end;class F<StandardError;end",
+    "consumer": "begin; raise F; rescue E; 1; rescue StandardError; 2; end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "rescue of a reparented error raised by the dependency",
+    "before": "class P<StandardError;end;class Q<StandardError;end;class A<P;end; class D; def self.go; raise A; end; end",
+    "after": "class P<StandardError;end;class Q<StandardError;end;class A<Q;end; class D; def self.go; raise A; end; end",
+    "consumer": "begin; D.go; rescue P; 1; rescue Q; 2; end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "dependency rescues its own reparented error",
+    "before": "class P<StandardError;end;class Q<StandardError;end;class A<P;end; class D; def self.go; raise A; rescue P; 1; rescue Q; 2; end; end",
+    "after": "class P<StandardError;end;class Q<StandardError;end;class A<Q;end; class D; def self.go; raise A; rescue P; 1; rescue Q; 2; end; end",
+    "consumer": "D.go",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "dependency type check against a lost ancestor",
+    "before": "class P;end;class Q;end;class A<P;end; class D; def self.go(x); x.is_a?(P); end; end",
+    "after": "class P;end;class Q;end;class A<Q;end; class D; def self.go(x); x.is_a?(P); end; end",
+    "consumer": "D.go(A.new)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "case/when against a lost ancestor",
+    "before": "class P;end;class Q;end;class A<P;end",
+    "after": "class P;end;class Q;end;class A<Q;end",
+    "consumer": "case A.new when P then 1 else 2 end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class match operator against a lost ancestor",
+    "before": "class P;end;class Q;end;class A<P;end",
+    "after": "class P;end;class Q;end;class A<Q;end",
+    "consumer": "P === A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "class comparison after reparenting",
+    "before": "class P;end;class Q;end;class A<P;end",
+    "after": "class P;end;class Q;end;class A<Q;end",
+    "consumer": "A < P",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": "include? after a mixin is removed",
+    "before": "module M;end; class A;include M;end",
+    "after": "module M;end; class A;end",
+    "consumer": "A.include?(M)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "is_a? after a mixin is added",
+    "before": "module M;end; class A;end",
+    "after": "module M;end; class A;include M;end",
+    "consumer": "A.new.is_a?(M)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "is_a? on the class after extend is added",
+    "before": "module M;end; class A;end",
+    "after": "module M;end; class A;extend M;end",
+    "consumer": "A.is_a?(M)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "is_a? with unchanged ancestry",
+    "before": "class P;end;class A<P;def f;1;end;end",
+    "after": "class P;end;class A<P;def f;2;end;end",
+    "consumer": "A.new.is_a?(P)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "instance_of? after reparenting",
+    "before": "class P;end;class Q;end;class A<P;end",
+    "after": "class P;end;class Q;end;class A<Q;end",
+    "consumer": "A.new.instance_of?(A)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "consumer subclass of a class that lost a descendant",
+    "before": "class P;def f;1;end;end;class Q;end;class A<P;end",
+    "after": "class P;def f;1;end;end;class Q;end;class A<Q;end",
+    "consumer": "class B<P;end; B.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "respond_to? after a method becomes private",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; private; def f;1;end; end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "respond_to? after a method is removed",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; ; end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "respond_to? after a method is added",
+    "before": "class A;end",
+    "after": "class A;def f;1;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "respond_to? when only a body changed",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;2;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "own instance methods after a move to a mixin",
+    "before": "class A;def f;1;end;end",
+    "after": "module M;def f;1;end;end;class A;include M;end",
+    "consumer": "A.instance_methods(false).sort",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          "f"
+        ]
+      },
+      {
+        "returns": []
+      }
+    ]
+  },
+  {
+    "label": "const_defined? after losing an inherited constant",
+    "before": "class P;X=1;end;class Q;end;class A<P;end",
+    "after": "class P;X=1;end;class Q;end;class A<Q;end",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "inherited constant lost with its superclass",
+    "before": "class P; X=1;end; class A<P;end",
+    "after": "class P; X=1;end; class A;end",
+    "consumer": "A::X",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NameError"
+      }
+    ]
+  },
+  {
+    "label": "mixin constant lost inside the dependency",
+    "before": "module M; X=1;end; class A;include M; def self.f; X; end;end",
+    "after": "module M; X=1;end; class A; def self.f; X; end;end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NameError"
+      }
+    ]
+  },
+  {
+    "label": "inherited constant changed, read in a subclass body",
+    "before": "class P;X=1;end;class A<P;def self.f;X;end;end",
+    "after": "class P;X=2;end;class A<P;def self.f;X;end;end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "inherited constant changed, read through the subclass",
+    "before": "class P;X=1;end;class A<P;end",
+    "after": "class P;X=2;end;class A<P;end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "inherited constant shadowed in the subclass",
+    "before": "class P;X=1;end;class A<P;end",
+    "after": "class P;X=1;end;class A<P;X=2;end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "mixin constant changed, read in a consumer subclass",
+    "before": "module M;X=1;end;class A;include M;end",
+    "after": "module M;X=2;end;class A;include M;end",
+    "consumer": "class B<A; def self.f; X; end; end; B.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "inherited constant changed while a lexical one wins",
+    "before": "X=0;class P;X=1;end;class A<P;def self.f;X;end;end",
+    "after": "X=0;class P;X=2;end;class A<P;def self.f;X;end;end",
+    "consumer": "A.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 0
+      }
+    ]
+  },
+  {
+    "label": "unused default read through binding",
+    "before": "class A; def self.f(x=1); binding.local_variable_get(:x); end; end",
+    "after": "class A; def self.f(x=2); binding.local_variable_get(:x); end; end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
       }
     ]
   }

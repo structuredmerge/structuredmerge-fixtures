@@ -4,7 +4,7 @@
 
 ### Added
 
-- Add shared Ruby dependency impact cases for both CLIs and an opt-in runtime check for selected outcomes.
+- Add shared Ruby dependency impact cases for both CLIs and a runtime check that executes every case: recorded outcomes must match, and SAFE cases must behave the same before and after.
 
 - Add merge-driver v1 conformance subset (`conformance/merge-driver-v1`) covering two-sided disjoint-edit merges across twelve format families plus designed fail-closed cases (YAML flow-style, HTML unowned edits), with a portable runner (`tools/check_merge_driver_conformance.py`) for any installed full `smorg*` CLI.
 

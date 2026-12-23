@@ -1,5 +1,7 @@
 # Conformance Fixtures
 
+The [impact cases](impact-v1/README.md) compare dependency upgrades against Ruby consumers in both CLI implementations.
+
 Shared manifests and other fixture-index material used by multiple language
 implementations to discover the same portable fixture subsets.
 

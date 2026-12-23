@@ -6,10 +6,19 @@ the expected verdict. Optional fields assert the affected call count and
 sorted change kinds. Keep labels unique.
 
 Run `ruby conformance/impact-v1/check_runtime.rb` from the repository root to
-compare both versions with the recorded return values or exception classes
-in cases marked `runtime`. Only run this on trusted fixtures. The check executes
-Ruby code, with separate namespaces but no sandbox. The analyzers themselves
-only parse the examples.
+execute every case against both dependency versions. CI runs it too. It fails
+when:
+
+- a case marked `runtime` does not produce the recorded return values or
+  exception classes;
+- a case expected to be SAFE behaves differently before and after.
+
+Only add trusted fixtures. The check executes Ruby code, with separate
+namespaces but no sandbox. The analyzers themselves only parse the examples.
+
+When you add a case, record `runtime` unless the outcome depends on something
+outside the snippet. A verdict above SAFE with identical outcomes is allowed:
+it marks a place where the analyzers are deliberately conservative.
 
 After committing fixture changes, update the fixtures revision in the Rust
 workflows and workflow tests and in the Ruby family's `.structuredmerge/fixtures.lock`.

@@ -39,6 +39,8 @@ jobs:
           while IFS= read -r file; do
             jq empty "$file"
           done < <(find . -type f -name '*.json' -not -path './.git/*' | sort)
+      - name: Execute dependency impact cases
+        run: ruby conformance/impact-v1/check_runtime.rb
       - name: Validate manifest paths
         shell: bash
         run: |

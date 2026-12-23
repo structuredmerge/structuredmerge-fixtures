@@ -550,7 +550,10 @@
     "after": "class A; ; end",
     "consumer": "A.new.f",
     "expected": "UNKNOWN",
-    "expected_kinds": []
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ]
   },
   {
     "label": "struct member removed",
@@ -3745,6 +3748,2368 @@
       },
       {
         "returns": "y"
+      }
+    ]
+  },
+  {
+    "label": "private to protected",
+    "before": "class A; def ==(o); o.f == f; end; private; def f;1;end; end",
+    "after": "class A; def ==(o); o.f == f; end; protected; def f;1;end; end",
+    "consumer": "(A.new == A.new) rescue 9",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed",
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 9
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "protected to private",
+    "before": "class A; def ==(o); o.f == f; end; protected; def f;1;end; end",
+    "after": "class A; def ==(o); o.f == f; end; private; def f;1;end; end",
+    "consumer": "(A.new == A.new) rescue 9",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed",
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": 9
+      }
+    ]
+  },
+  {
+    "label": "interpolation uses to_s",
+    "before": "class A; def to_s;'a';end; end",
+    "after": "class A; def to_s;'b';end; end",
+    "consumer": "\"#{A.new}\"",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "interpolation gains to_s",
+    "before": "class A; ; end",
+    "after": "class A; def to_s;'b';end; end",
+    "consumer": "\"#{A.new}\" == \"b\"",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "puts-like String()",
+    "before": "class A; def to_s;'a';end; end",
+    "after": "class A; def to_s;'b';end; end",
+    "consumer": "String(A.new)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "inspect via Array#inspect",
+    "before": "class A; def inspect;'a';end; end",
+    "after": "class A; def inspect;'b';end; end",
+    "consumer": "[A.new].inspect",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "[a]"
+      },
+      {
+        "returns": "[b]"
+      }
+    ]
+  },
+  {
+    "label": "Comparable via <=>",
+    "before": "class A; include Comparable; def <=>(o);0;end; end",
+    "after": "class A; include Comparable; def <=>(o);1;end; end",
+    "consumer": "A.new > A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "Enumerable via each",
+    "before": "class A; include Enumerable; def each; yield 1; end; end",
+    "after": "class A; include Enumerable; def each; yield 2; end; end",
+    "consumer": "A.new.map { |x| x }",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "sort via <=>",
+    "before": "class A; def <=>(o);0;end; def v;1;end; end",
+    "after": "class A; def <=>(o);-1;end; def v;1;end; end",
+    "consumer": "a=A.new; b=A.new; [a,b].sort.first.equal?(a)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "Array#include? via ==",
+    "before": "class A; def ==(o);true;end; end",
+    "after": "class A; def ==(o);false;end; end",
+    "consumer": "[A.new].include?(A.new)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "!= via ==",
+    "before": "class A; def ==(o);true;end; end",
+    "after": "class A; def ==(o);false;end; end",
+    "consumer": "A.new != 1",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "hash key via hash/eql?",
+    "before": "class A; def hash;1;end; def eql?(o);true;end; end",
+    "after": "class A; def hash;1;end; def eql?(o);false;end; end",
+    "consumer": "{A.new=>1}[A.new]",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": ".() via call",
+    "before": "class A; def call;1;end; end",
+    "after": "class A; def call;2;end; end",
+    "consumer": "A.new.()",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "&obj via to_proc",
+    "before": "class A; def to_proc; proc{1}; end; end",
+    "after": "class A; def to_proc; proc{2}; end; end",
+    "consumer": "[0].map(&A.new)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "splat via to_a",
+    "before": "class A; def to_a;[1];end; end",
+    "after": "class A; def to_a;[2];end; end",
+    "consumer": "[*A.new]",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "when obj via ===",
+    "before": "class A; def ===(o);true;end; end",
+    "after": "class A; def ===(o);false;end; end",
+    "consumer": "case 1 when A.new then 1 else 2 end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "unary minus",
+    "before": "class A; def -@;1;end; end",
+    "after": "class A; def -@;2;end; end",
+    "consumer": "-A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "local op-assign via +",
+    "before": "class A; def +(o);1;end; end",
+    "after": "class A; def +(o);2;end; end",
+    "consumer": "a=A.new; a += 1; a",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "not via !",
+    "before": "class A; def !;1;end; end",
+    "after": "class A; def !;2;end; end",
+    "consumer": "!A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "for via each",
+    "before": "class A; def each; yield 1; end; end",
+    "after": "class A; def each; yield 2; end; end",
+    "consumer": "r=0; for x in A.new do r=x end; r",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "symbol to_proc",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; def f;2;end; end",
+    "consumer": "[A.new].map(&:f)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "method reference to_proc",
+    "before": "class A; def self.f(x);1;end; end",
+    "after": "class A; def self.f(x);2;end; end",
+    "consumer": "[0].map(&A.method(:f))",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "coerce",
+    "before": "class A; def coerce(n);[n,1];end; end",
+    "after": "class A; def coerce(n);[n,2];end; end",
+    "consumer": "1 + A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "to_str implicit",
+    "before": "class A; def to_str;'a';end; end",
+    "after": "class A; def to_str;'b';end; end",
+    "consumer": "'x' + A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "xa"
+      },
+      {
+        "returns": "xb"
+      }
+    ]
+  },
+  {
+    "label": "dep internal interpolation",
+    "before": "class A; def to_s;'a';end; end; class D; def self.go; \"#{A.new}\"; end; end",
+    "after": "class A; def to_s;'b';end; end; class D; def self.go; \"#{A.new}\"; end; end",
+    "consumer": "D.go",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "method_missing added",
+    "before": "class A; ; end",
+    "after": "class A; def method_missing(n,*a);1;end; end",
+    "consumer": "A.new.zz rescue 0",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "method_missing body",
+    "before": "class A; def method_missing(n,*a);1;end; end",
+    "after": "class A; def method_missing(n,*a);2;end; end",
+    "consumer": "A.new.zz",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "override to_s removed",
+    "before": "class A; def to_s;'a';end; end",
+    "after": "class A; ; end",
+    "consumer": "A.new.to_s == 'a'",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "initialize removed zero-arg",
+    "before": "class A; def initialize;@x=1;end; def x;@x;end; end",
+    "after": "class A; def x;@x;end; end",
+    "consumer": "A.new.x",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": "== removed",
+    "before": "class A; def ==(o);true;end; end",
+    "after": "class A; ; end",
+    "consumer": "A.new == 1",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "global variable",
+    "before": "$smx = 1",
+    "after": "$smx = 2",
+    "consumer": "$smx",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class body ivar",
+    "before": "class A; @count = 1; def self.count; @count; end; end",
+    "after": "class A; @count = 2; def self.count; @count; end; end",
+    "consumer": "A.count",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class variable",
+    "before": "class A; @@n = 1; def self.n; @@n; end; end",
+    "after": "class A; @@n = 2; def self.n; @@n; end; end",
+    "consumer": "A.n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class body call",
+    "before": "class A; def self.set(v); @v=v; end; def self.v; @v; end; set 1; end",
+    "after": "class A; def self.set(v); @v=v; end; def self.v; @v; end; set 2; end",
+    "consumer": "A.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "toplevel statement",
+    "before": "class A; def self.v; @v; end; end; A.instance_variable_set(:@v, 1)",
+    "after": "class A; def self.v; @v; end; end; A.instance_variable_set(:@v, 2)",
+    "consumer": "A.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "core monkeypatch changed",
+    "before": "class String; def smfoo;1;end;end",
+    "after": "class String; def smfoo;2;end;end",
+    "consumer": "'x'.smfoo",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "core monkeypatch added over builtin",
+    "before": "class A;end",
+    "after": "class A;end; class Integer; def zero?; true; end; end",
+    "consumer": "1.zero?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "struct member reorder",
+    "before": "A=Struct.new(:a,:b)",
+    "after": "A=Struct.new(:b,:a)",
+    "consumer": "A.new(1,2).a",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "data member reorder",
+    "before": "A=Data.define(:a,:b)",
+    "after": "A=Data.define(:b,:a)",
+    "consumer": "A.new(1,2).a",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "attr_reader ivar name unchanged, init changed",
+    "before": "class A; attr_reader :x; def initialize; @x=1; end; end",
+    "after": "class A; attr_reader :x; def initialize; @x=2; end; end",
+    "consumer": "A.new.x",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "ivar set in other method",
+    "before": "class A; attr_reader :x; def set; @x=1; self; end; end",
+    "after": "class A; attr_reader :x; def set; @x=2; self; end; end",
+    "consumer": "A.new.set.x",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "constant frozen-ness",
+    "before": "class A; X='a'; end",
+    "after": "class A; X='a'.freeze; end",
+    "consumer": "A::X.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "freeze added in body",
+    "before": "class A; def self.f; 'a'; end; end",
+    "after": "class A; def self.f; 'a'.freeze; end; end",
+    "consumer": "A.f.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "magic comment frozen string",
+    "before": "class A; def self.f; 'a'; end; end",
+    "after": "# frozen_string_literal: true\nclass A; def self.f; 'a'; end; end",
+    "consumer": "A.f.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "inherited hook",
+    "before": "class P; def self.inherited(k); end; end",
+    "after": "class P; def self.inherited(k); k.define_method(:z){1}; end; end",
+    "consumer": "class B<P;end; B.new.respond_to?(:z)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "included hook",
+    "before": "module M; def self.included(b); end; end",
+    "after": "module M; def self.included(b); b.extend(self); end; def z;1;end; end",
+    "consumer": "class B; include M; end; B.respond_to?(:z)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "at_exit / load side effect const",
+    "before": "class A; end",
+    "after": "class A; end; Object.send(:remove_const, :A); class A; def f;1;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "default block yield arity",
+    "before": "class A; def self.f; yield 1,2; end; end",
+    "after": "class A; def self.f; yield [1,2]; end; end",
+    "consumer": "A.f { |a| a }",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "return in ensure",
+    "before": "class A; def self.f; 1; ensure; g; end; def self.g; end; end",
+    "after": "class A; def self.f; 1; ensure; g; end; def self.g; raise 'x'; end; end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "RuntimeError"
+      }
+    ]
+  },
+  {
+    "label": "refinement",
+    "before": "module R; refine String do; def smr;1;end; end; end",
+    "after": "module R; refine String do; def smr;2;end; end; end",
+    "consumer": "using R; 'x'.smr",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "constant computed by changed method",
+    "before": "class A; def self.b;1;end; X = b; end",
+    "after": "class A; def self.b;2;end; X = b; end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "constant computed by unchanged method",
+    "before": "class A; def self.b;1;end; def self.c;1;end; X = b; end",
+    "after": "class A; def self.b;1;end; def self.c;2;end; X = b; end",
+    "consumer": "A::X",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "public to protected",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; protected; def f;1;end; end",
+    "consumer": "A.new.f rescue 9",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 9
+      }
+    ]
+  },
+  {
+    "label": "protected unchanged",
+    "before": "class A; protected; def f;1;end; public; def g;2;end; end",
+    "after": "class A; protected; def f;1;end; public; def g;2;end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "protected via symbol list",
+    "before": "class A; def ==(o); o.f; end; def f;1;end; private :f; end",
+    "after": "class A; def ==(o); o.f; end; def f;1;end; protected :f; end",
+    "consumer": "(A.new == A.new) rescue 9",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 9
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "attr_reader added",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; attr_reader :z; def f;1;end; end",
+    "consumer": "A.new.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "require added",
+    "before": "class A; def f;1;end; end",
+    "after": "require 'set'\nclass A; def f;1;end; end",
+    "consumer": "A.new.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "class DSL call added",
+    "before": "class A; def self.reg(x); (@r ||= []) << x; end; def self.r; @r; end; end",
+    "after": "class A; def self.reg(x); (@r ||= []) << x; end; def self.r; @r; end; reg 1; end",
+    "consumer": "A.r",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": null
+      },
+      {
+        "returns": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "label": "registry in subclass body",
+    "before": "class A; def self.reg(x); ($r ||= []) << x; end; def self.r; $r; end; end; class B < A; reg 1; end",
+    "after": "class A; def self.reg(x); ($r ||= []) << x; end; def self.r; $r; end; end; class B < A; reg 2; end",
+    "consumer": "A.r",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "class body unchanged, unrelated method changed",
+    "before": "class A; @v = 1; def self.v; @v; end; def f;1;end; end",
+    "after": "class A; @v = 1; def self.v; @v; end; def f;2;end; end",
+    "consumer": "A.v",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "class body calls changed macro",
+    "before": "class A; def self.mk; 1; end; @v = mk; def self.v; @v; end; end",
+    "after": "class A; def self.mk; 2; end; @v = mk; def self.v; @v; end; end",
+    "consumer": "A.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "toplevel calls changed method",
+    "before": "class A; def self.mk; 1; end; end; $smq = A.mk",
+    "after": "class A; def self.mk; 2; end; end; $smq = A.mk",
+    "consumer": "$smq",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "to_s changed, unrelated chained call",
+    "before": "class A; def to_s;'a';end; def f;1;end; end",
+    "after": "class A; def to_s;'b';end; def f;1;end; end",
+    "consumer": "A.new.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "to_s changed, object kept in a local",
+    "before": "class A; def to_s;'a';end; def f;1;end; end",
+    "after": "class A; def to_s;'b';end; def f;1;end; end",
+    "consumer": "x = A.new; x.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "to_s changed, object passed to puts-like",
+    "before": "class A; def to_s;'a';end; end",
+    "after": "class A; def to_s;'b';end; end",
+    "consumer": "[A.new].join",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "class to_s changed",
+    "before": "class A; def self.to_s;'a';end; end",
+    "after": "class A; def self.to_s;'b';end; end",
+    "consumer": "[A].join",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "class === changed, rescue",
+    "before": "class A; def self.===(o);true;end; end",
+    "after": "class A; def self.===(o);false;end; end",
+    "consumer": "begin; raise 'x'; rescue A; 1; rescue; 2; end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "factory returns object with changed ==",
+    "before": "class A; def ==(o);true;end; end; class D; def self.make; A.new; end; end",
+    "after": "class A; def ==(o);false;end; end; class D; def self.make; A.new; end; end",
+    "consumer": "[D.make].include?(1)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "included hook changed",
+    "before": "module M; def self.included(b); b.define_singleton_method(:z){1}; end; end",
+    "after": "module M; def self.included(b); b.define_singleton_method(:z){2}; end; end",
+    "consumer": "class B; include M; end; B.z",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "extended hook added",
+    "before": "module M; end",
+    "after": "module M; def self.extended(b); b.instance_variable_set(:@q, 1); end; end",
+    "consumer": "class B; extend M; end; B.instance_variable_get(:@q)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": null
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "prepended hook changed",
+    "before": "module M; def self.prepended(b); $smp = 1; end; end",
+    "after": "module M; def self.prepended(b); $smp = 2; end; end",
+    "consumer": "class B; prepend M; end; $smp",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "inherited hook added",
+    "before": "class P; end",
+    "after": "class P; def self.inherited(k); $smi = 1; end; end",
+    "consumer": "class B<P;end; $smi",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": null
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "inherited hook from grandparent",
+    "before": "class P; def self.inherited(k); $smj = 1; end; end; class Q < P; end",
+    "after": "class P; def self.inherited(k); $smj = 2; end; end; class Q < P; end",
+    "consumer": "class B<Q;end; $smj",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "using refinement unchanged dep change elsewhere",
+    "before": "module R; refine String do; def smr;1;end; end; end; class A; def f;1;end;end",
+    "after": "module R; refine String do; def smr;1;end; end; end; class A; def f;2;end;end",
+    "consumer": "using R; 'x'.smr",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "literal core patch unchanged",
+    "before": "class String; def smfoo;1;end;end; class A; def f;1;end; end",
+    "after": "class String; def smfoo;1;end;end; class A; def f;2;end; end",
+    "consumer": "'x'.smfoo",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "core patch removed",
+    "before": "class Integer; def smbar;1;end;end",
+    "after": "class Integer; end",
+    "consumer": "1.smbar",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "core patch on symbol/array",
+    "before": "class Array; def smbaz;1;end;end",
+    "after": "class Array; def smbaz;2;end;end",
+    "consumer": "[1].smbaz",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "magic comment, no strings",
+    "before": "class A; def self.f; 1; end; end",
+    "after": "# frozen_string_literal: true\nclass A; def self.f; 1; end; end",
+    "consumer": "A.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "magic comment, interpolated only",
+    "before": "class A; def self.f(x); \"a#{x}\"; end; end",
+    "after": "# frozen_string_literal: true\nclass A; def self.f(x); \"a#{x}\"; end; end",
+    "consumer": "A.f(1).frozen?",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "magic comment not leading",
+    "before": "class A; def self.f; 'a'; end; end",
+    "after": "class A; def self.f; 'a'; end; end\n# frozen_string_literal: true",
+    "consumer": "A.f.frozen?",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "magic comment constant",
+    "before": "class A; X = 'a'; end",
+    "after": "# frozen_string_literal: true\nclass A; X = 'a'; end",
+    "consumer": "A::X.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "symbol to_proc on dependency objects",
+    "before": "class A; def f;1;end; end; class D; def self.all; [A.new]; end; end",
+    "after": "class A; def f;2;end; end; class D; def self.all; [A.new]; end; end",
+    "consumer": "D.all.map(&:f)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "op-assign on attribute",
+    "before": "class A; def +(o);1;end; end; class H; attr_accessor :a; def initialize; @a = A.new; end; end",
+    "after": "class A; def +(o);2;end; end; class H; attr_accessor :a; def initialize; @a = A.new; end; end",
+    "consumer": "h=H.new; h.a += 1; h.a",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "case in deconstruct",
+    "before": "class A; def deconstruct;[1];end; end",
+    "after": "class A; def deconstruct;[2];end; end",
+    "consumer": "case A.new; in [x] then x; end",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "multiple assignment to_ary",
+    "before": "class A; def to_ary;[1,2];end; end",
+    "after": "class A; def to_ary;[2,1];end; end",
+    "consumer": "a, b = A.new; a",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "double splat to_hash",
+    "before": "class A; def to_hash;{a: 1};end; end",
+    "after": "class A; def to_hash;{a: 2};end; end",
+    "consumer": "def smk(**k) = k; smk(**A.new)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": {
+          "a": 1
+        }
+      },
+      {
+        "returns": {
+          "a": 2
+        }
+      }
+    ]
+  },
+  {
+    "label": "interpolation in dependency of unknown",
+    "before": "class A; def to_s;'a';end; end; class D; def self.s(x); \"#{x}\"; end; end",
+    "after": "class A; def to_s;'b';end; end; class D; def self.s(x); \"#{x}\"; end; end",
+    "consumer": "D.s(A.new)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "when instance ===",
+    "before": "class A; def ===(o);true;end; def f;1;end; end",
+    "after": "class A; def ===(o);true;end; def f;2;end; end",
+    "consumer": "case 1 when A.new then 1 else 2 end",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "class body conditional def",
+    "before": "class A; if true; def f;1;end; end; end",
+    "after": "class A; if true; def f;2;end; end; end",
+    "consumer": "A.new.f",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "unnamed class body changed",
+    "before": "class A; def f;1;end; end; class Z; $smz = 1; end",
+    "after": "class A; def f;1;end; end; class Z; $smz = 2; end",
+    "consumer": "A.new.f; $smz",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "heredoc constant changed",
+    "before": "class A\n  X = <<~T\n    a\n  T\nend",
+    "after": "class A\n  X = <<~T\n    b\n  T\nend",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a\n"
+      },
+      {
+        "returns": "b\n"
+      }
+    ]
+  },
+  {
+    "label": "heredoc in method changed",
+    "before": "class A\n  def self.f\n    <<~T\n      a\n    T\n  end\nend",
+    "after": "class A\n  def self.f\n    <<~T\n      b\n    T\n  end\nend",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a\n"
+      },
+      {
+        "returns": "b\n"
+      }
+    ]
+  },
+  {
+    "label": "percent-w frozen by magic comment",
+    "before": "class A; def self.f; %w[a]; end; end",
+    "after": "# frozen_string_literal: true\nclass A; def self.f; %w[a]; end; end",
+    "consumer": "A.f.first.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "class body with rescue",
+    "before": "class A\n  @v = 1\nrescue\n  nil\nend\nclass A; def self.v; @v; end; end",
+    "after": "class A\n  @v = 2\nrescue\n  nil\nend\nclass A; def self.v; @v; end; end",
+    "consumer": "A.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "singleton class body statement",
+    "before": "class A; class << self; @w = 1; def w; A.instance_variable_get(:@x); end; end; end",
+    "after": "class A; class << self; @w = 2; def w; A.instance_variable_get(:@x); end; end; end",
+    "consumer": "A.singleton_class.instance_variable_get(:@w)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class reopened, second body changed",
+    "before": "class A; @a = 1; end; class A; @b = 1; def self.b; @b; end; end",
+    "after": "class A; @a = 1; end; class A; @b = 2; def self.b; @b; end; end",
+    "consumer": "A.b",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "nested class body changed, outer named",
+    "before": "module M; class A; @v = 1; def self.v; @v; end; end; end",
+    "after": "module M; class A; @v = 2; def self.v; @v; end; end; end",
+    "consumer": "M::A.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "unary minus on literal",
+    "before": "class A; def f;1;end; end",
+    "after": "class A; def f;2;end; end",
+    "consumer": "-1",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": -1
+      },
+      {
+        "returns": -1
+      }
+    ]
+  },
+  {
+    "label": "lambda call shorthand on dependency lambda constant",
+    "before": "class A; F = ->(x) { x + 1 }; end",
+    "after": "class A; F = ->(x) { x + 2 }; end",
+    "consumer": "A::F.(1)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "call shorthand on instance",
+    "before": "class A; def call(x); x + 1; end; end",
+    "after": "class A; def call(x); x + 2; end; end",
+    "consumer": "a = A.new; a.(1)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "yield to block &method",
+    "before": "class A; def self.f(x);1;end; def self.g; [0].map(&method(:f)); end; end",
+    "after": "class A; def self.f(x);2;end; def self.g; [0].map(&method(:f)); end; end",
+    "consumer": "A.g",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1
+        ]
+      },
+      {
+        "returns": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "not operator",
+    "before": "class A; def !;1;end; end",
+    "after": "class A; def !;2;end; end",
+    "consumer": "not A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "tilde operator",
+    "before": "class A; def ~;1;end; end",
+    "after": "class A; def ~;2;end; end",
+    "consumer": "~A.new",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "negated match",
+    "before": "class A; def =~(o);true;end; end",
+    "after": "class A; def =~(o);false;end; end",
+    "consumer": "A.new !~ 1",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "ivar op-assign in dependency",
+    "before": "class A; def +(o);1;end; end; class H; def initialize; @a = A.new; end; def bump; @a += 1; end; end",
+    "after": "class A; def +(o);2;end; end; class H; def initialize; @a = A.new; end; def bump; @a += 1; end; end",
+    "consumer": "H.new.bump",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hash key object",
+    "before": "class A; def hash;1;end; def eql?(o);true;end; end",
+    "after": "class A; def hash;1;end; def eql?(o);false;end; end",
+    "consumer": "k = A.new; {k=>1}[A.new]",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": "keyword arg value object",
+    "before": "class A; def to_s;'a';end; end",
+    "after": "class A; def to_s;'b';end; end",
+    "consumer": "def smv(a:) = \"#{a}\"; smv(a: A.new)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
+  },
+  {
+    "label": "constant default computed lazily",
+    "before": "class A; def self.b;1;end; X = [b]; end",
+    "after": "class A; def self.b;2;end; X = [b]; end",
+    "consumer": "A::X.first",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "constant or-assign",
+    "before": "class A; def self.b;1;end; X ||= b; end",
+    "after": "class A; def self.b;2;end; X ||= b; end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "top-level constant from call",
+    "before": "def smtop; 1; end; SMX = smtop",
+    "after": "def smtop; 2; end; SMX = smtop",
+    "consumer": "SMX",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "protected attr",
+    "before": "class A; def ==(o); o.v == 1; end; private; attr_reader :v; public; def initialize; @v=1; end; end",
+    "after": "class A; def ==(o); o.v == 1; end; protected; attr_reader :v; public; def initialize; @v=1; end; end",
+    "consumer": "(A.new == A.new) rescue 9",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 9
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "included hook via extend self module",
+    "before": "module M; def self.extended(b); $sme = 1; end; end",
+    "after": "module M; def self.extended(b); $sme = 2; end; end",
+    "consumer": "class B; class << self; include M; end; end; $sme",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": null
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": "subclass body uses inherited macro",
+    "before": "class A; def self.opt(v); @o = v; end; def self.o; @o; end; end; class B < A; opt 1; end",
+    "after": "class A; def self.opt(v); @o = v + 1; end; def self.o; @o; end; end; class B < A; opt 1; end",
+    "consumer": "B.o",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "module body statement",
+    "before": "module M; @v = 1; def self.v; @v; end; end",
+    "after": "module M; @v = 2; def self.v; @v; end; end",
+    "consumer": "M.v",
+    "expected": "UNKNOWN",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "struct block body unchanged",
+    "before": "S = Struct.new(:a) do; def f; 1; end; end",
+    "after": "S = Struct.new(:a) do; def f; 2; end; end",
+    "consumer": "S.new(1).f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "string key literal hash",
+    "before": "class A; def self.f; {'a' => 1}; end; end",
+    "after": "class A; def self.f; {'a' => 2}; end; end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": {
+          "a": 1
+        }
+      },
+      {
+        "returns": {
+          "a": 2
+        }
+      }
+    ]
+  },
+  {
+    "label": "when with splat list",
+    "before": "class A; L = [1]; def self.f(x); case x when *L then 1 else 2 end; end; end",
+    "after": "class A; L = [2]; def self.f(x); case x when *L then 1 else 2 end; end; end",
+    "consumer": "A.f(1)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "for loop over dependency constant",
+    "before": "class A; L = [1]; end",
+    "after": "class A; L = [2]; end",
+    "consumer": "r=0; for x in A::L do r = x end; r",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "frozen comment with blank lines and shebang",
+    "before": "#!/usr/bin/env ruby\n\nclass A; def self.f; 'a'; end; end",
+    "after": "#!/usr/bin/env ruby\n\n# frozen_string_literal: true\nclass A; def self.f; 'a'; end; end",
+    "consumer": "A.f.frozen?",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "empty class gains unrelated const",
+    "before": "class A; ; end",
+    "after": "class A; Y = 1; end",
+    "consumer": "A.new.nil?",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "Object extension called without receiver",
+    "before": "class Object; def smo;1;end; end",
+    "after": "class Object; def smo;2;end; end",
+    "consumer": "smo",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Kernel extension called without receiver",
+    "before": "module Kernel; def smk;1;end; end",
+    "after": "module Kernel; def smk;2;end; end",
+    "consumer": "smk",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension on a literal",
+    "before": "class Object; def smo2;1;end; end",
+    "after": "class Object; def smo2;2;end; end",
+    "consumer": "'x'.smo2",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension on a consumer object",
+    "before": "class Object; def smo3;1;end; end",
+    "after": "class Object; def smo3;2;end; end",
+    "consumer": "class B; end; B.new.smo3",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension inside a consumer method",
+    "before": "class Object; def smo4;1;end; end",
+    "after": "class Object; def smo4;2;end; end",
+    "consumer": "class B; def g; smo4; end; end; B.new.g",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension on a class",
+    "before": "class Object; def smo5;1;end; end",
+    "after": "class Object; def smo5;2;end; end",
+    "consumer": "class B; end; B.smo5",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Module extension on a class",
+    "before": "class Module; def smm;1;end; end",
+    "after": "class Module; def smm;2;end; end",
+    "consumer": "class B; end; B.smm",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension shadowed by consumer",
+    "before": "class Object; def smo6;1;end; end",
+    "after": "class Object; def smo6;2;end; end",
+    "consumer": "class B; def smo6; 3; end; end; B.new.smo6",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "Object extension used by dependency",
+    "before": "class Object; def smo7;1;end; end; class A; def f; smo7; end; end",
+    "after": "class Object; def smo7;2;end; end; class A; def f; smo7; end; end",
+    "consumer": "A.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "Object extension removed",
+    "before": "class Object; def smo8;1;end; end",
+    "after": "class Object; end",
+    "consumer": "smo8",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NameError"
+      }
+    ]
+  },
+  {
+    "label": "Comparable extension on literal",
+    "before": "module Comparable; def smc;1;end; end",
+    "after": "module Comparable; def smc;2;end; end",
+    "consumer": "1.smc",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
       }
     ]
   }

@@ -13,8 +13,8 @@ when:
   exception classes;
 - a case expected to be SAFE behaves differently before and after.
 
-Only add trusted fixtures. The check executes Ruby code, with separate
-namespaces but no sandbox. The analyzers themselves only parse the examples.
+Only add trusted fixtures. The check executes Ruby code, in separate
+processes at top level, without a sandbox. The analyzers themselves only parse the examples.
 
 When you add a case, record `runtime` unless the outcome depends on something
 outside the snippet. A verdict above SAFE with identical outcomes is allowed:

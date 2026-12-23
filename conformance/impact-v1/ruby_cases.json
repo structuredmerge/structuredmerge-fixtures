@@ -1926,9 +1926,9 @@
   },
   {
     "label": "inherited constant changed while a lexical one wins",
-    "before": "X=0;class P;X=1;end;class A<P;def self.f;X;end;end",
-    "after": "X=0;class P;X=2;end;class A<P;def self.f;X;end;end",
-    "consumer": "A.f",
+    "before": "module M;X=0;class P;X=1;end;class A<P;def self.f;X;end;end;end",
+    "after": "module M;X=0;class P;X=2;end;class A<P;def self.f;X;end;end;end",
+    "consumer": "M::A.f",
     "expected": "SAFE",
     "expected_kinds": [],
     "runtime": [
@@ -1945,6 +1945,184 @@
     "before": "class A; def self.f(x=1); binding.local_variable_get(:x); end; end",
     "after": "class A; def self.f(x=2); binding.local_variable_get(:x); end; end",
     "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "inherited constant precedes top-level constant",
+    "before": "X=0;class P;X=1;end;class A<P;def self.f;X;end;end",
+    "after": "X=0;class P;X=2;end;class A<P;def self.f;X;end;end",
+    "consumer": "A.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "absolute path inherits beyond root",
+    "before": "class P;X=1;end;class A<P;def self.f;X;end;end",
+    "after": "class P;X=2;end;class A<P;def self.f;X;end;end",
+    "consumer": "::A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "literal inherited const_get",
+    "before": "class P;X=1;end;class A<P;def self.f;X;end;end",
+    "after": "class P;X=2;end;class A<P;def self.f;X;end;end",
+    "consumer": "A.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "explicit root constant bypasses inherited lookup",
+    "before": "X=0;class P;X=1;end;class A<P;def self.f;::X;end;end",
+    "after": "X=0;class P;X=2;end;class A<P;def self.f;::X;end;end",
+    "consumer": "A.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 0
+      }
+    ]
+  },
+  {
+    "label": "consumer subclass member query",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;end",
+    "consumer": "class B<A;end;B.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "implicit receiver member query",
+    "before": "class A;def f;1;end;end;class A;def test;respond_to?(:f);end;end",
+    "after": "class A;end;class A;def test;respond_to?(:f);end;end",
+    "consumer": "A.new.test",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "own override removed while inherited definition survives",
+    "before": "class P;def f;1;end;end;class A<P;def f;1;end;end",
+    "after": "class P;def f;1;end;end;class A<P;end",
+    "consumer": "A.instance_methods(false).include?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "direct constant removed while inherited definition survives",
+    "before": "class P;X=1;end;class A<P;X=2;end",
+    "after": "class P;X=1;end;class A<P;end",
+    "consumer": "A.constants(false).include?(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "inherited singleton method from extend",
+    "before": "module M;def f;1;end;end;class A;end;class B<A;end",
+    "after": "module M;def f;1;end;end;class A;extend M;end;class B<A;end",
+    "consumer": "B.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "overridden const_get dispatch",
+    "before": "class A;def self.const_get(key);1;end;end",
+    "after": "class A;def self.const_get(key);2;end;end",
+    "consumer": "A.const_get(:X)",
     "expected": "BEHAVIORAL",
     "expected_kinds": [
       "body_changed"

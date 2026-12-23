@@ -20,5 +20,9 @@ When you add a case, record `runtime` unless the outcome depends on something
 outside the snippet. A verdict above SAFE with identical outcomes is allowed:
 it marks a place where the analyzers are deliberately conservative.
 
+Known gap: both analyzers model visibility as public or not, so a method moving
+between `private` and `protected` is reported as SAFE. Such a case would fail
+this check, so it is recorded here instead of in the corpus.
+
 After committing fixture changes, update the fixtures revision in the Rust
 workflows and workflow tests and in the Ruby family's `.structuredmerge/fixtures.lock`.

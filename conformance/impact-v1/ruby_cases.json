@@ -2135,5 +2135,1617 @@
         "returns": 2
       }
     ]
+  },
+  {
+    "label": "respond_to? ignores unrelated additions",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "method_defined? string ignores unrelated additions",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.method_defined?(\"f\")",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "constant predicate ignores methods",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "constant predicate ignores sibling constant",
+    "before": "class A;X=1;end",
+    "after": "class A;X=1;Y=2;end",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "literal const_get ignores sibling constant",
+    "before": "class A;X=1;end",
+    "after": "class A;X=1;Y=2;end",
+    "consumer": "A.const_get(:X)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "constants ignores methods",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.constants(false).sort",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": []
+      },
+      {
+        "returns": []
+      }
+    ]
+  },
+  {
+    "label": "instance methods ignore constants",
+    "before": "class A;X=1;end",
+    "after": "class A;X=1;Y=2;end",
+    "consumer": "A.instance_methods(false).sort",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": []
+      },
+      {
+        "returns": []
+      }
+    ]
+  },
+  {
+    "label": "nested class visible to constant predicate",
+    "before": "class A;;end",
+    "after": "class A;class B;end;end",
+    "consumer": "A.const_defined?(:B)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "dynamic member name observes addition",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "name=:g;A.new.respond_to?(name)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "implicit query ignores unrelated method",
+    "before": "class A;def test;respond_to?(:f);end;end",
+    "after": "class A;def test;respond_to?(:f);end;def g;end;end",
+    "consumer": "A.new.test",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "literal query of inherited method ignores sibling",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "class B<A;end;B.new.respond_to?(:f)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "literal query observes respond_to_missing?",
+    "before": "class A;;end",
+    "after": "class A;def respond_to_missing?(name,priv);true;end;end",
+    "consumer": "A.new.respond_to?(:virtual)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing added",
+    "before": "class A;end",
+    "after": "class A;def self.const_missing(n);1;end;end",
+    "consumer": "A.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing body",
+    "before": "class A;def self.const_missing(n);1;end;end",
+    "after": "class A;def self.const_missing(n);2;end;end",
+    "consumer": "A.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing with dynamic name",
+    "before": "class A;end",
+    "after": "class A;def self.const_missing(n);1;end;end",
+    "consumer": "n=:X;A.const_get(n)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing direct",
+    "before": "class A;end",
+    "after": "class A;def self.const_missing(n);1;end;end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? body",
+    "before": "class A;def respond_to_missing?(n,p);false;end;end",
+    "after": "class A;def respond_to_missing?(n,p);true;end;end",
+    "consumer": "A.new.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? method()",
+    "before": "class A;end",
+    "after": "class A;def respond_to_missing?(n,p);true;end;end",
+    "consumer": "A.new.method(:v).class",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": "Class"
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? singleton",
+    "before": "class A;end",
+    "after": "class A;def self.respond_to_missing?(n,p);true;end;end",
+    "consumer": "A.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? mixin",
+    "before": "module M;end;class A;include M;end",
+    "after": "module M;def respond_to_missing?(n,p);true;end;end;class A;include M;end",
+    "consumer": "A.new.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? transitive",
+    "before": "class A;def h;false;end;def respond_to_missing?(n,p);h;end;end",
+    "after": "class A;def h;true;end;def respond_to_missing?(n,p);h;end;end",
+    "consumer": "A.new.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing transitive",
+    "before": "class A;def self.h;1;end;def self.const_missing(n);h;end;end",
+    "after": "class A;def self.h;2;end;def self.const_missing(n);h;end;end",
+    "consumer": "A.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: toplevel const",
+    "before": "class A;end",
+    "after": "class A;end;X=1",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: toplevel const get",
+    "before": "class A;X=1;end",
+    "after": "class A;end;X=2",
+    "consumer": "A.const_get(:X)",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "body_changed",
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: removed literal",
+    "before": "class A;def f;end;end",
+    "after": "class A;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: privatised",
+    "before": "class A;def f;end;end",
+    "after": "class A;private def f;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: public to protected",
+    "before": "class A;def f;end;end",
+    "after": "class A;protected def f;end;end",
+    "consumer": "A.public_method_defined?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: attr",
+    "before": "class A;end",
+    "after": "class A;attr_accessor :f;end",
+    "consumer": "A.new.respond_to?(:f=)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: alias",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;alias g f;end",
+    "consumer": "A.new.respond_to?(:g)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: alias_method",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;alias_method :g, :f;end",
+    "consumer": "A.method_defined?(:g)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;undef f;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: quoted sym",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "A.new.respond_to?(:\"f\")",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: escaped str",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "A.new.respond_to?(\"\\x66\")",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: escaped sym",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "A.new.respond_to?(:\"\\x66\")",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: path const",
+    "before": "class A;class B;end;end",
+    "after": "class A;class B;X=1;end;end",
+    "consumer": "A.const_defined?(\"B::X\")",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: path const get",
+    "before": "class A;class B;X=1;end;end",
+    "after": "class A;class B;X=2;end;end",
+    "consumer": "A.const_get(\"B::X\")",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: send",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "A.new.send(:respond_to?, :f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: send unrelated",
+    "before": "class A;end",
+    "after": "class A;def g;end;end",
+    "consumer": "A.new.send(:respond_to?, :f)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: splat",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "a=[:f];A.new.respond_to?(*a)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: singleton",
+    "before": "class A;end",
+    "after": "class A;def self.f;end;end",
+    "consumer": "A.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: module const via include",
+    "before": "module M;end;class A;include M;end",
+    "after": "module M;X=1;end;class A;include M;end",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: extend",
+    "before": "module M;end;class A;extend M;end",
+    "after": "module M;def f;end;end;class A;extend M;end",
+    "consumer": "A.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: reparent unrelated",
+    "before": "class P;def f;end;end;class A;end",
+    "after": "class P;def f;end;end;class A<P;end",
+    "consumer": "A.new.respond_to?(:zz)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: struct",
+    "before": "A=Struct.new(:a)",
+    "after": "A=Struct.new(:a,:b)",
+    "consumer": "A.new.respond_to?(:b)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: instance_method",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.instance_method(:f).name",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": "f"
+      },
+      {
+        "returns": "f"
+      }
+    ]
+  },
+  {
+    "label": "reflection: instance_method missing",
+    "before": "class A;end",
+    "after": "class A;def f;end;end",
+    "consumer": "A.instance_method(:f).name",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": "f"
+      }
+    ]
+  },
+  {
+    "label": "reflection: method unrelated",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def g;end;end",
+    "consumer": "A.new.method(:f).name",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": "f"
+      },
+      {
+        "returns": "f"
+      }
+    ]
+  },
+  {
+    "label": "reflection: super const_get inherit false",
+    "before": "class P;end;class A<P;end",
+    "after": "class P;X=1;end;class A<P;end",
+    "consumer": "A.const_defined?(:X,false)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: dynamic const_get value",
+    "before": "class A;X=1;end",
+    "after": "class A;X=2;end",
+    "consumer": "n=:X;A.const_get(n)",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to override",
+    "before": "class A;end",
+    "after": "class A;def respond_to?(n,p=false);true;end;end",
+    "consumer": "A.new.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_get class",
+    "before": "class A;end",
+    "after": "class A;class B;end;end",
+    "consumer": "A.const_get(:B).name",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": "A::B"
+      }
+    ]
+  },
+  {
+    "label": "reflection: private_constant",
+    "before": "class A;X=1;end",
+    "after": "class A;X=1;private_constant :X;end",
+    "consumer": "A.constants",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          "X"
+        ]
+      },
+      {
+        "returns": []
+      }
+    ]
+  },
+  {
+    "label": "reflection: define_method",
+    "before": "class A;end",
+    "after": "class A;define_method(:f){};end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? removed",
+    "before": "class A;def respond_to_missing?(n,p);true;end;end",
+    "after": "class A;end",
+    "consumer": "A.new.respond_to?(:v)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to_missing? unrelated method_defined",
+    "before": "class A;end",
+    "after": "class A;def respond_to_missing?(n,p);true;end;end",
+    "consumer": "A.method_defined?(:v)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef_method",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;undef_method :f;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: remove_method",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;1;end;remove_method :f;end",
+    "consumer": "A.new.f",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef call",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;1;end;undef f;end",
+    "consumer": "A.new.f",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef inherited",
+    "before": "class P;def f;1;end;end;class A<P;end",
+    "after": "class P;def f;1;end;end;class A<P;undef f;end",
+    "consumer": "A.new.f",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef then redef",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;1;end;undef f;def f;1;end;end",
+    "consumer": "A.new.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain builtin override",
+    "before": "class A;end",
+    "after": "class A;def to_s;'x';end;end",
+    "consumer": "A.new.to_s=='x'",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain override subclass",
+    "before": "class A;end",
+    "after": "class A;def to_s;'x';end;end",
+    "consumer": "class B<A;def t;to_s=='x';end;end;B.new.t",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain equality override",
+    "before": "class A;end",
+    "after": "class A;def ==(o);true;end;end",
+    "consumer": "A.new==1",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain toplevel",
+    "before": "class A;end",
+    "after": "class A;end;def format(*);1;end",
+    "consumer": "format('a')",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: Object const_defined",
+    "before": "class A;end",
+    "after": "class A;end;class B;end",
+    "consumer": "Object.const_defined?(:B)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: Object const_defined unrelated",
+    "before": "class A;end",
+    "after": "class A;end;class C;end",
+    "consumer": "Object.const_defined?(:B)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: Object const_get value",
+    "before": "X=1",
+    "after": "X=2",
+    "consumer": "Object.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_get falls to top",
+    "before": "class A;end;X=1",
+    "after": "class A;end;X=2",
+    "consumer": "A.const_get(:X)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_defined value only",
+    "before": "class A;end;X=1",
+    "after": "class A;end;X=2",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: dependency-internal const_missing",
+    "before": "class A;def self.const_missing(n);1;end;end;class U;def u;A::Q;end;end",
+    "after": "class A;def self.const_missing(n);2;end;end;class U;def u;A::Q;end;end",
+    "consumer": "U.new.u",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: dependency-internal respond_to_missing?",
+    "before": "class A;def respond_to_missing?(n,p);false;end;end;class U;def u;A.new.respond_to?(:q);end;end",
+    "after": "class A;def respond_to_missing?(n,p);true;end;end;class U;def u;A.new.respond_to?(:q);end;end",
+    "consumer": "U.new.u",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing lexical",
+    "before": "class A;def self.const_missing(n);1;end;end",
+    "after": "class A;def self.const_missing(n);2;end;end",
+    "consumer": "class A;def t;Zed;end;end;A.new.t",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing inherited",
+    "before": "class P;end;class A<P;end",
+    "after": "class P;def self.const_missing(n);1;end;end;class A<P;end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "raises": "NameError"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing unrelated found",
+    "before": "class A;X=1;end",
+    "after": "class A;X=1;def self.const_missing(n);1;end;end",
+    "consumer": "A::X",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: const_missing vs const_defined",
+    "before": "class A;end",
+    "after": "class A;def self.const_missing(n);1;end;end",
+    "consumer": "A.const_defined?(:X)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain method nonexistent",
+    "before": "class A;end",
+    "after": "class A;def f;1;end;end",
+    "consumer": "A.new.f rescue 0",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: path nested missing",
+    "before": "class A;end",
+    "after": "class A;class B;X=1;end;end",
+    "consumer": "A.const_defined?('B::X')",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: path unrelated",
+    "before": "class A;class B;X=1;end;end",
+    "after": "class A;class B;X=1;Y=1;end;end",
+    "consumer": "A.const_defined?('B::X')",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: instance_method body",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;2;end;end",
+    "consumer": "A.instance_method(:f).bind(A.new).call",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: method body",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;2;end;end",
+    "consumer": "A.new.method(:f).call",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to private include_all",
+    "before": "class A;end",
+    "after": "class A;private def f;end;end",
+    "consumer": "A.new.respond_to?(:f,true)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: alias then undef keeps the alias",
+    "before": "class A;def f;1;end;alias g f;end",
+    "after": "class A;def f;1;end;alias g f;undef f;end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: alias then remove with new body",
+    "before": "class A;def f;1;end;alias g f;end",
+    "after": "class A;def f;2;end;alias_method :g, :f;remove_method :f;end",
+    "consumer": "A.new.g",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: alias then redefine wrapper",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;def f;1;end;alias_method :g, :f;undef_method :f;def f;g+1;end;end",
+    "consumer": "A.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef singleton",
+    "before": "class A;def self.f;1;end;end",
+    "after": "class A;def self.f;1;end;class<<self;undef f;end;end",
+    "consumer": "A.f",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: remove_method exposes inherited",
+    "before": "class P;def f;1;end;end;class A<P;def f;2;end;end",
+    "after": "class P;def f;1;end;end;class A<P;def f;2;end;remove_method :f;end",
+    "consumer": "A.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: undef unrelated",
+    "before": "class A;def f;1;end;def g;end;end",
+    "after": "class A;def f;1;end;def g;end;undef g;end",
+    "consumer": "A.new.f",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain unrelated override",
+    "before": "class A;end",
+    "after": "class A;def to_s;'x';end;end",
+    "consumer": "A.new.nil?",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "reflection: gain override required arg",
+    "before": "class A;end",
+    "after": "class A;def to_s(a);'x';end;end",
+    "consumer": "A.new.to_s;1",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: respond_to hook unused when defined",
+    "before": "class A;def f;end;end",
+    "after": "class A;def f;end;def respond_to_missing?(n,p);true;end;end",
+    "consumer": "A.new.respond_to?(:f)",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": true
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "reflection: public_method of private",
+    "before": "class A;def f;1;end;end",
+    "after": "class A;private def f;1;end;end",
+    "consumer": "A.new.public_method(:f).call",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "body_changed",
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NameError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: consumer own override wins",
+    "before": "class A;end",
+    "after": "class A;def to_s;'x';end;end",
+    "consumer": "class B<A;def to_s;'y';end;end;B.new.to_s",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": "y"
+      },
+      {
+        "returns": "y"
+      }
+    ]
   }
 ]

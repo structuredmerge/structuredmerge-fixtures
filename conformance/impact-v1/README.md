@@ -24,14 +24,6 @@ When you add a case, record `runtime` unless the outcome depends on something
 outside the snippet. A verdict above SAFE with identical outcomes is allowed:
 it marks a place where the analyzers are deliberately conservative.
 
-## Public API cases
-
-`api_cases.json` is the contract for `impact --api`, which compares two
-versions of a library with no consumer. Each case gives `before` and `after`
-(a `dep.rb`), optionally `internal` (namespaces passed with `--internal`), and
-`expected`: the `[kind, symbol]` of every fact, in report order. Facts are
-neutral: mapping a kind to a version bump is the caller's policy.
-
 Known gaps, recorded here because such cases would fail this check:
 
 - load-time code that changes state a consumer reads through an unrelated
@@ -43,6 +35,14 @@ Known gaps, recorded here because such cases would fail this check:
   consumer never names the method;
 - `method_added`, `const_added` and other hooks besides `inherited`,
   `included`, `extended` and `prepended` are not followed.
+
+## Public API cases
+
+`api_cases.json` is the contract for `impact --api`, which compares two
+versions of a library with no consumer. Each case gives `before` and `after`
+(a `dep.rb`), optionally `internal` (namespaces passed with `--internal`), and
+`expected`: the `[kind, symbol]` of every fact, in report order. Facts are
+neutral: mapping a kind to a version bump is the caller's policy.
 
 After committing fixture changes, update the fixtures revision in the Rust
 workflows and workflow tests and in the Ruby family's `.structuredmerge/fixtures.lock`.

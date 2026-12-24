@@ -8610,5 +8610,127 @@
         "returns": 1
       }
     ]
+  },
+  {
+    "label": "constructor: a class becomes a module",
+    "before": "class A;end",
+    "after": "module A;end",
+    "consumer": "A.new;1",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "constructor: a class with initialize becomes a module",
+    "before": "class A;def initialize(a);end;end",
+    "after": "module A;def initialize(a);end;end",
+    "consumer": "A.new(1);1",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "constructor: a module with its own new",
+    "before": "class A;end",
+    "after": "module A;def self.new;end;end",
+    "consumer": "A.new;1",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "constructor: new becomes private",
+    "before": "class A;end",
+    "after": "class A;private_class_method :new;end",
+    "consumer": "A.new;1",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "visibility_restricted"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "constructor: send reaches a private new",
+    "before": "class A;end",
+    "after": "class A;private_class_method :new;end",
+    "consumer": "A.send(:new);1",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "constructor: new was private already",
+    "before": "class A;private_class_method :new;end",
+    "after": "class A;def f;end;private_class_method :new;end",
+    "consumer": "A.new;1",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "raises": "NoMethodError"
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "reflection: private to protected",
+    "before": "class A;private def f;end;end",
+    "after": "class A;protected def f;end;end",
+    "consumer": "A.protected_method_defined?(:f)",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
   }
 ]

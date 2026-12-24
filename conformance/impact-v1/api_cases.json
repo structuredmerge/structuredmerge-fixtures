@@ -1,0 +1,356 @@
+[
+  {
+    "label": "nothing changed",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": []
+  },
+  {
+    "label": "a public method is removed",
+    "before": "class Widget\n  def size\n    1\n  end\n  def gone\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "removed",
+        "Widget#gone"
+      ]
+    ]
+  },
+  {
+    "label": "a class is removed, and what it held is not listed",
+    "before": "class Widget\n  def size\n    1\n  end\nend\nclass Other\n  def a\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "removed",
+        "Other"
+      ]
+    ]
+  },
+  {
+    "label": "a public method is added",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\n  def more\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "added",
+        "Widget#more"
+      ]
+    ]
+  },
+  {
+    "label": "a class is added, and what it holds is not listed",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\nclass Other\n  def a\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "added",
+        "Other"
+      ]
+    ]
+  },
+  {
+    "label": "a method becomes private",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  private\n  \n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "visibility_restricted",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a method becomes public",
+    "before": "class Widget\n  private\n  \n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "visibility_loosened",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a private method changes: nothing public",
+    "before": "class Widget\n  private\n  \n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  private\n  \n  def size\n    2\n  end\nend\n",
+    "expected": []
+  },
+  {
+    "label": "an optional argument is added",
+    "before": "class Widget\n  def size(a)\n    a\n  end\nend\n",
+    "after": "class Widget\n  def size(a, b = nil)\n    [a, b]\n  end\nend\n",
+    "expected": [
+      [
+        "signature_widened",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a required argument is added",
+    "before": "class Widget\n  def size(a)\n    a\n  end\nend\n",
+    "after": "class Widget\n  def size(a, b)\n    [a, b]\n  end\nend\n",
+    "expected": [
+      [
+        "signature_narrowed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a keyword is added to a method that takes none and no positional",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size(deep: false)\n    deep\n  end\nend\n",
+    "expected": [
+      [
+        "signature_widened",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a keyword is added to a method that takes a positional: not shown safe",
+    "before": "class Widget\n  def size(a)\n    a\n  end\nend\n",
+    "after": "class Widget\n  def size(a, deep: false)\n    [a, deep]\n  end\nend\n",
+    "expected": [
+      [
+        "signature_changed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a keyword is renamed",
+    "before": "class Widget\n  def size(deep: false)\n    deep\n  end\nend\n",
+    "after": "class Widget\n  def size(full: false)\n    full\n  end\nend\n",
+    "expected": [
+      [
+        "signature_narrowed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a required keyword becomes optional",
+    "before": "class Widget\n  def size(deep:)\n    deep\n  end\nend\n",
+    "after": "class Widget\n  def size(deep: false)\n    deep\n  end\nend\n",
+    "expected": [
+      [
+        "signature_widened",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a default the body uses changes",
+    "before": "class Widget\n  def size(a = 1)\n    a\n  end\nend\n",
+    "after": "class Widget\n  def size(a = 2)\n    a\n  end\nend\n",
+    "expected": [
+      [
+        "default_changed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a constant changes value",
+    "before": "class Widget\n  LIMIT = 1\nend\n",
+    "after": "class Widget\n  LIMIT = 2\nend\n",
+    "expected": [
+      [
+        "value_changed",
+        "Widget::LIMIT"
+      ]
+    ]
+  },
+  {
+    "label": "a method body changes",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    2\n  end\nend\n",
+    "expected": [
+      [
+        "body_changed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a private method a public one calls changes",
+    "before": "class Widget\n  def size\n    helper\n  end\n  \n  private\n  \n  def helper\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    helper\n  end\n  \n  private\n  \n  def helper\n    2\n  end\nend\n",
+    "expected": [
+      [
+        "body_changed",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a class tagged @api private changes: nothing public",
+    "before": "# @api private\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "after": "# @api private\nclass Widget\n  def size(a)\n    a\n  end\n  def more\n    1\n  end\nend\n",
+    "expected": []
+  },
+  {
+    "label": "a class becomes @api private",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "# @api private\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "visibility_restricted",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "a method tagged :nodoc: is removed: nothing public",
+    "before": "class Widget\n  def size\n    1\n  end\n  def gone # :nodoc:\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": []
+  },
+  {
+    "label": "a private_constant class changes: nothing public",
+    "before": "module Lib\n  class Inner\n    def a\n      1\n    end\n  end\n  private_constant :Inner\nend\n",
+    "after": "module Lib\n  class Inner\n    def a(b)\n      b\n    end\n  end\n  private_constant :Inner\nend\n",
+    "expected": []
+  },
+  {
+    "label": "an internal namespace changes: nothing public",
+    "before": "module Lib\n  module Internal\n    def self.a\n      1\n    end\n  end\nend\n",
+    "after": "module Lib\n  module Internal\n    def self.a(b)\n      b\n    end\n  end\nend\n",
+    "internal": [
+      "Lib::Internal"
+    ],
+    "expected": []
+  },
+  {
+    "label": "a method is deprecated",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  # @deprecated use {#count}\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "deprecated",
+        "Widget#size"
+      ]
+    ]
+  },
+  {
+    "label": "a class gains a mixin",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  include Comparable\n  \n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "ancestor_added",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "a class loses a mixin",
+    "before": "class Widget\n  include Comparable\n  \n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "ancestor_removed",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "a class changes its parent",
+    "before": "class Base\nend\n\nclass Other\nend\n\nclass Widget < Base\nend\n",
+    "after": "class Base\nend\n\nclass Other\nend\n\nclass Widget < Other\nend\n",
+    "expected": [
+      [
+        "ancestor_added",
+        "Widget"
+      ],
+      [
+        "ancestor_removed",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "a class body runs different code",
+    "before": "class Widget\n  register(:a)\n  \n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  register(:b)\n  \n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "load_time_changed",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "top-level code changes",
+    "before": "puts 1\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "after": "puts 2\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "load_time_changed",
+        "<main>"
+      ]
+    ]
+  },
+  {
+    "label": "a class generates different methods",
+    "before": "class Widget\n  %w[a b].each { |name| define_method(\"#{name}_size\") { 1 } }\nend\n",
+    "after": "class Widget\n  %w[a b].each { |name| define_method(\"#{name}_count\") { 1 } }\nend\n",
+    "expected": [
+      [
+        "dynamic_definition_changed",
+        "Widget"
+      ],
+      [
+        "load_time_changed",
+        "Widget"
+      ]
+    ]
+  },
+  {
+    "label": "a method added to a core class under :nodoc: is not public",
+    "before": "class Widget\nend\n",
+    "after": "class Widget\nend\n\nclass String # :nodoc:\n  def shout\n    upcase\n  end\nend\n",
+    "expected": []
+  },
+  {
+    "label": "a method added to a core class",
+    "before": "class Widget\nend\n",
+    "after": "class Widget\nend\n\nclass String\n  def shout\n    upcase\n  end\nend\n",
+    "expected": [
+      [
+        "added",
+        "String#shout"
+      ]
+    ]
+  },
+  {
+    "label": "a singleton method is removed",
+    "before": "class Widget\n  def self.build\n    new\n  end\nend\n",
+    "after": "class Widget\n  def size\n    1\n  end\nend\n",
+    "expected": [
+      [
+        "added",
+        "Widget#size"
+      ],
+      [
+        "removed",
+        "Widget.build"
+      ]
+    ]
+  },
+  {
+    "label": "a splat gains a double splat: not shown safe",
+    "before": "class Widget\n  def size(*args)\n    args\n  end\nend\n",
+    "after": "class Widget\n  def size(*args, **options)\n    [args, options]\n  end\nend\n",
+    "expected": [
+      [
+        "signature_changed",
+        "Widget#size"
+      ]
+    ]
+  }
+]

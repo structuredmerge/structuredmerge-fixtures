@@ -7974,5 +7974,136 @@
         "returns": 2
       }
     ]
+  },
+  {
+    "label": "built class: a macro from an extended module loses its parameter",
+    "before": "module Dep\n  module Logger\n    def logged(name)\n      name\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Logger\n    def logged\n      nil\n    end\n  end\nend\n",
+    "consumer": "klass = Class.new do\n  extend Dep::Logger\n\n  logged :a\nend\nklass\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": "Class"
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "built class: a method of the block calls an inherited method that changed",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      2\n    end\n  end\nend\n",
+    "consumer": "klass = Class.new(Dep::Base) do\n  def go\n    run\n  end\nend\nklass.new.go\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "built class: the block calls an inherited class method that changed",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      2\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "Class.new(Dep::Base) do\n  make\nend\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": "Class"
+      },
+      {
+        "returns": "Class"
+      }
+    ]
+  },
+  {
+    "label": "built class: assigned to a constant, called by that name",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      2\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "Sub = Class.new(Dep::Base)\nSub.make\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "built class: nothing it inherits changed",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "Sub = Class.new(Dep::Base) do\n  make\nend\nSub.new.run\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "built module: a macro from an extended module loses its parameter",
+    "before": "module Dep\n  module Logger\n    def logged(name)\n      name\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Logger\n    def logged\n      nil\n    end\n  end\nend\n",
+    "consumer": "Module.new do\n  extend Dep::Logger\n\n  logged :a\nend\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": "Module"
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "generated methods: two classes extend one generator, one note",
+    "before": "module Dep\n  VERSION = 1\n\n  module Macros\n    %w[made].each { |name| define_method(name) { 1 } }\n  end\nend\n",
+    "after": "module Dep\n  VERSION = 2\n\n  module Macros\n    %w[made].each { |name| define_method(name) { 1 } }\n  end\nend\n",
+    "consumer": "class A\n  extend Dep::Macros\nend\n\nclass B\n  extend Dep::Macros\nend\nA.made\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "dynamic_definition"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
   }
 ]

@@ -8105,5 +8105,138 @@
         "returns": 1
       }
     ]
+  },
+  {
+    "label": "described_class: a class method loses its parameter",
+    "before": "module Dep\n  class Base\n    def self.make(a)\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "def describe(subject, &block)\n  group = Object.new\n  group.define_singleton_method(:described_class) { subject }\n  group.instance_eval(&block)\nend\n\ndescribe Dep::Base do\n  described_class.make(1)\nend\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "described_class: an instance method loses its parameter",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run(a)\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "def describe(subject, &block)\n  group = Object.new\n  group.define_singleton_method(:described_class) { subject }\n  group.instance_eval(&block)\nend\n\ndescribe Dep::Base do\n  described_class.new.run(1)\nend\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "described_class: an inner group described by a string keeps the outer class",
+    "before": "module Dep\n  class Base\n    def self.make(a)\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "def describe(subject, &block)\n  group = Object.new\n  group.define_singleton_method(:described_class) { subject.is_a?(Module) ? subject : Dep::Base }\n  group.instance_eval(&block)\nend\n\ndescribe Dep::Base do\n  describe \"make\" do\n    described_class.make(1)\n  end\nend\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "described_class: outside a group it is only a method name",
+    "before": "module Dep\n  class Base\n    def self.make(a)\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "def described_class\n  Dep::Base\nend\n\ndescribed_class.make(1)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "class local: a class built without a body answers as its parent",
+    "before": "module Dep\n  class Base\n    def self.make(a)\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "sub = Class.new(Dep::Base)\nsub.make(1)\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "class local: an instance of a class built with a body",
+    "before": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run(a)\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "sub = Class.new(Dep::Base) do\n  def extra\n    1\n  end\nend\nsub.new.run(1)\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "class local: a local holding a constant",
+    "before": "module Dep\n  class Base\n    def self.make(a)\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  class Base\n    def self.make\n      1\n    end\n\n    def run\n      1\n    end\n  end\nend\n",
+    "consumer": "klass = Dep::Base\nklass.make(1)\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "signature_changed"
+    ],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "ArgumentError"
+      }
+    ]
   }
 ]

@@ -7733,5 +7733,53 @@
         "returns": 1
       }
     ]
+  },
+  {
+    "label": "core class: the dependency stops reopening it, a core method is called",
+    "before": "class String\n  def as_tag\n    \"<#{self}>\"\n  end\nend\n\nmodule Dep\n  VERSION = \"1\"\nend\n",
+    "after": "module Dep\n  VERSION = \"1\"\nend\n",
+    "consumer": "String.new(\"a\").size\n",
+    "expected": "SAFE",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "core class: the dependency stops reopening it, a method it added is called",
+    "before": "class String\n  def as_tag\n    \"<#{self}>\"\n  end\nend\n\nmodule Dep\n  VERSION = \"1\"\nend\n",
+    "after": "module Dep\n  VERSION = \"1\"\nend\n",
+    "consumer": "String.new(\"a\").as_tag\n",
+    "expected": "BREAKING",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": "<a>"
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "core class: the dependency removes a class of its own",
+    "before": "module Dep\n  class Tag\n    def text\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\nend\n",
+    "consumer": "Dep::Tag.new.text\n",
+    "expected": "BREAKING",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NameError"
+      }
+    ]
   }
 ]

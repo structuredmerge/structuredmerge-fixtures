@@ -7049,5 +7049,313 @@
         ]
       }
     ]
+  },
+  {
+    "label": "return type: top-level method returns a new instance, changed method called",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      2\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.run\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: top-level method returns a new instance, same-named method of another class changed",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.run\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: instance method returns a new instance, changed method called",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      2\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: instance method returns a new instance, same-named method of another class changed",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: memoized return, changed method called",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      2\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    @client ||= Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: memoized return, same-named method of another class changed",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    @client ||= Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: class method returns a new instance, changed method called",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      2\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "Dep.client.run\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: class method returns a new instance, same-named method of another class changed",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "Dep.client.run\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: early return hides the type",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    return Dep::Other.new if @other\n    \n    Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: memo also assigned elsewhere hides the type",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  attr_writer :client\n\n  def client\n    @client ||= Dep::Client.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: rescue in the body hides the type",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "class App\n  def client\n    Dep::Client.new\n    rescue StandardError\n      Dep::Other.new\n  end\n\n  def go\n    client.run\n  end\nend\nApp.new.go\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: constructor argument types an instance variable, changed method reached",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.strategy.token\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: constructor argument types an instance variable, unrelated method changed",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      2\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.strategy.token\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "return type: constructor passed another class hides the type",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nDep::Strategy.new(Dep::Other.new)\nclient.strategy.token\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: constructor passed something untyped hides the type",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nthing = [Dep::Other.new].first\nDep::Strategy.new(thing)\nclient.strategy.token\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: attribute writer hides the constructor argument",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n    \n    attr_writer :client\n  end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n    \n    attr_writer :client\n  end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.strategy.token\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: reassigned parameter hides the constructor argument",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      client = Other.new\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      client = Other.new\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.strategy.token\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": "other"
+      },
+      {
+        "returns": "other"
+      }
+    ]
+  },
+  {
+    "label": "return type: subclass initialize hides the constructor argument",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n    \n    class Sub < Strategy\n      def initialize\n        super(Other.new)\n      end\n    end\n  end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      2\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n    \n    class Sub < Strategy\n      def initialize\n        super(Other.new)\n      end\n    end\n  end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "consumer": "def client\n  Dep::Client.new\nend\n\nclient.strategy.token\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "return type: returned class changes between versions",
+    "before": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Client.new\n  end\nend\n",
+    "after": "module Dep\n  class Client\n    def run\n      1\n    end\n\n    def fetch\n      1\n    end\n\n    def strategy\n      @strategy ||= Strategy.new(self)\n    end\n  end\n\n  class Other\n    def run\n      1\n    end\n\n    def fetch\n      :other\n    end\n  end\n\n  class Strategy\n    def initialize(client)\n      @client = client\n    end\n\n    def token\n      @client.fetch\n    end\n      end\n\n  def self.client\n    Other.new\n  end\nend\n",
+    "consumer": "Dep.client.run\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
   }
 ]

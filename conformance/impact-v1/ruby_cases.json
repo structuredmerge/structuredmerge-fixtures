@@ -7357,5 +7357,272 @@
         "returns": 1
       }
     ]
+  },
+  {
+    "label": "name match: bare call in a block, the only method of that name changed",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x) + 1\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "Dep.run { tag(1) }\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block, the only method of that name calls a changed method",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 2\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "Dep.run { tag(1) }\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "transitive_body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block, another method changed",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n    def idle\n      1\n    end\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n    def idle\n      2\n    end\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "Dep.run { tag(1) }\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block, two dependency methods share the name",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  module Twin\n    def tag(x = 1)\n      x\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x) + 1\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  module Twin\n    def tag(x = 1)\n      x\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "Dep.run { tag(1) }\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block, the consumer defines a method of that name",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x) + 1\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "class Mine\n  def tag(x)\n    x\n  end\nend\n\nMine.new.instance_exec { tag(1) }\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block, the only method of that name was removed",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "begin\n  Dep.run { tag(1) }\nrescue NoMethodError\n  nil\nend\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": null
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call in a block to a method every object has",
+    "before": "module Dep\n  module Helpers\n    def format(x)\n      x\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def format(x)\n      x.to_s\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "Dep.run { format(1) }\n",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": "1"
+      }
+    ]
+  },
+  {
+    "label": "name match: bare call outside a block is not matched by name",
+    "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x) + 1\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
+    "consumer": "def tag(x)\n  x\nend\n\ntag(1)\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "def style: endless and block definitions of one expression",
+    "before": "class Dep\n  def a(x, y)\n    x + y\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y) = x + y\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "def style: endless definition with a changed expression",
+    "before": "class Dep\n  def a(x, y)\n    x + y\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y) = x - y\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": -1
+      }
+    ]
+  },
+  {
+    "label": "def style: endless and block singleton definitions",
+    "before": "class Dep\n  def self.a(x, y)\n    x + y\n  end\nend\n",
+    "after": "class Dep\n  def self.a(x, y) = x + y\nend\n",
+    "consumer": "Dep.a(1, 2)\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "def style: block definition gains a second statement",
+    "before": "class Dep\n  def a(x, y) = x + y\nend\n",
+    "after": "class Dep\n  def a(x, y)\n    x + y\n    y\n  end\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "operator style: and, or as symbols, grouped the same",
+    "before": "class Dep\n  def a(x, y)\n    x and (y or 1)\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y)\n    x && (y || 1)\n  end\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "operator style: not as a symbol",
+    "before": "class Dep\n  def a(x, y)\n    not x\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y)\n    !x\n  end\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": false
+      }
+    ]
+  },
+  {
+    "label": "operator style: and replaced by or",
+    "before": "class Dep\n  def a(x, y)\n    x and y\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y)\n    x or y\n  end\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, 2)\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 2
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "operator style: word operator binds more loosely than assignment",
+    "before": "class Dep\n  def a(x, y)\n    z = x and y\n    z\n  end\nend\n",
+    "after": "class Dep\n  def a(x, y)\n    z = x && y\n    z\n  end\nend\n",
+    "consumer": "d = Dep.new\nd.a(1, nil)\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": null
+      }
+    ]
   }
 ]

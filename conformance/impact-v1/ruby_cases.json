@@ -7624,5 +7624,114 @@
         "returns": null
       }
     ]
+  },
+  {
+    "label": "require: the consumer requires the file whose load-time code changed",
+    "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
+    "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
+    "consumer": "require \"dep\" unless defined?(Dep)\n1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "load_time_required"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "require: the consumer requires nothing",
+    "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
+    "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
+    "consumer": "1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "require: the required path is not a literal",
+    "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
+    "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
+    "consumer": "name = \"dep\"\nrequire name unless defined?(Dep)\n1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "require: the consumer requires another file",
+    "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
+    "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
+    "consumer": "require \"other\" unless defined?(Dep)\n1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "common names: operators and conversions on unknown receivers share one finding",
+    "before": "class Dep\n  def ==(other)\n    1\n  end\n\n  def to_s\n    \"1\"\n  end\n\n  def <<(other)\n    1\n  end\n\n  def fetch_all\n    1\n  end\nend\n",
+    "after": "class Dep\n  def ==(other)\n    2\n  end\n\n  def to_s\n    \"2\"\n  end\n\n  def <<(other)\n    2\n  end\n\n  def fetch_all\n    2\n  end\nend\n",
+    "consumer": "def use(x, y)\n  x == y\n  x.to_s\n  x << y\nend\n\n1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "common names: another method name keeps its own finding",
+    "before": "class Dep\n  def ==(other)\n    1\n  end\n\n  def to_s\n    \"1\"\n  end\n\n  def <<(other)\n    1\n  end\n\n  def fetch_all\n    1\n  end\nend\n",
+    "after": "class Dep\n  def ==(other)\n    2\n  end\n\n  def to_s\n    \"2\"\n  end\n\n  def <<(other)\n    2\n  end\n\n  def fetch_all\n    2\n  end\nend\n",
+    "consumer": "def use(x, y)\n  x == y\n  x.to_s\n  x.fetch_all\nend\n\n1\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "unresolved_receiver",
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
   }
 ]

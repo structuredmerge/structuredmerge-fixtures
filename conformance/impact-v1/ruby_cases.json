@@ -196,7 +196,7 @@
     "before": "class A; def f; end; end",
     "after": "class A; end",
     "consumer": "obj.f",
-    "expected": "UNKNOWN",
+    "expected": "SAFE",
     "expected_kinds": []
   },
   {
@@ -318,7 +318,7 @@
     "before": "class A; def self.f; 1; end; end",
     "after": "class A; end",
     "consumer": "factory.client.f",
-    "expected": "UNKNOWN",
+    "expected": "SAFE",
     "expected_kinds": []
   },
   {
@@ -780,7 +780,7 @@
     "before": "class A; def n=(v); 1; end; end",
     "after": "class A; def n=(v); 2; end; end",
     "consumer": "def run(a) = a.n += 1",
-    "expected": "UNKNOWN",
+    "expected": "SAFE",
     "expected_kinds": []
   },
   {
@@ -7492,7 +7492,7 @@
     "before": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x)\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
     "after": "module Dep\n  module Helpers\n    def tag(x = 1)\n      compute(x) + 1\n    end\n\n    def compute(x)\n      x + 1\n    end\n  end\n\n  class Runner\n    include Helpers\n  end\n\n  def self.run(&block)\n    Runner.new.instance_exec(&block)\n  end\nend\n",
     "consumer": "class Mine\n  def tag(x)\n    x\n  end\nend\n\nMine.new.instance_exec { tag(1) }\n",
-    "expected": "UNKNOWN",
+    "expected": "SAFE",
     "runtime": [
       {
         "returns": 1
@@ -7711,10 +7711,8 @@
     "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
     "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
     "consumer": "1\n",
-    "expected": "UNKNOWN",
-    "expected_unchecked": [
-      "load_time_unreached"
-    ],
+    "expected": "SAFE",
+    "expected_unchecked": [],
     "runtime": [
       {
         "returns": 1
@@ -7765,10 +7763,8 @@
     "before": "class Dep\n  def ==(other)\n    1\n  end\n\n  def to_s\n    \"1\"\n  end\n\n  def <<(other)\n    1\n  end\n\n  def fetch_all\n    1\n  end\nend\n",
     "after": "class Dep\n  def ==(other)\n    2\n  end\n\n  def to_s\n    \"2\"\n  end\n\n  def <<(other)\n    2\n  end\n\n  def fetch_all\n    2\n  end\nend\n",
     "consumer": "def use(x, y)\n  x == y\n  x.to_s\n  x << y\nend\n\n1\n",
-    "expected": "UNKNOWN",
-    "expected_unchecked": [
-      "unresolved_receiver"
-    ],
+    "expected": "SAFE",
+    "expected_unchecked": [],
     "runtime": [
       {
         "returns": 1
@@ -7783,11 +7779,8 @@
     "before": "class Dep\n  def ==(other)\n    1\n  end\n\n  def to_s\n    \"1\"\n  end\n\n  def <<(other)\n    1\n  end\n\n  def fetch_all\n    1\n  end\nend\n",
     "after": "class Dep\n  def ==(other)\n    2\n  end\n\n  def to_s\n    \"2\"\n  end\n\n  def <<(other)\n    2\n  end\n\n  def fetch_all\n    2\n  end\nend\n",
     "consumer": "def use(x, y)\n  x == y\n  x.to_s\n  x.fetch_all\nend\n\n1\n",
-    "expected": "UNKNOWN",
-    "expected_unchecked": [
-      "unresolved_receiver",
-      "unresolved_receiver"
-    ],
+    "expected": "SAFE",
+    "expected_unchecked": [],
     "runtime": [
       {
         "returns": 1
@@ -8297,6 +8290,91 @@
       },
       {
         "raises": "ArgumentError"
+      }
+    ]
+  },
+  {
+    "label": "untouched: a consumer that neither requires nor names the dependency",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    2\n  end\nend\n",
+    "consumer": "def measure(thing)\n  thing.size\nend\n\n1\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "untouched: naming the dependency keeps the doubt",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    2\n  end\nend\n",
+    "consumer": "def measure(thing)\n  thing.size\nend\n\nWidget\nmeasure([])\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 0
+      }
+    ]
+  },
+  {
+    "label": "untouched: requiring the dependency keeps the doubt",
+    "before": "class Widget\n  def size\n    1\n  end\nend\n",
+    "after": "class Widget\n  def size\n    2\n  end\nend\n",
+    "consumer": "require \"dep\"\n\ndef measure(thing)\n  thing.size\nend\n\nmeasure([])\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ]
+  },
+  {
+    "label": "untouched: a core class the dependency reopens keeps the doubt",
+    "before": "class String\n  def shout\n    upcase\n  end\nend\n",
+    "after": "class String\n  def shout\n    upcase + \"!\"\n  end\nend\n",
+    "consumer": "def loud(text)\n  text.shout\nend\n\nloud(\"a\")\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": "A"
+      },
+      {
+        "returns": "A!"
+      }
+    ]
+  },
+  {
+    "label": "untouched: a global the dependency assigns keeps the doubt",
+    "before": "$widget_size = 1\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "after": "$widget_size = 2\nclass Widget\n  def size\n    1\n  end\nend\n",
+    "consumer": "$widget_size\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
       }
     ]
   }

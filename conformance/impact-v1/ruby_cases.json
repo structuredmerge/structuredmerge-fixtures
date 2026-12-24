@@ -8377,5 +8377,126 @@
         "returns": 2
       }
     ]
+  },
+  {
+    "label": "untouched: a changed method of a core class the consumer never calls",
+    "before": "1.zero?\nclass String\n  def shout\n    upcase\n  end\nend\n",
+    "after": "2.zero?\nclass String\n  def shout\n    upcase + \"!\"\n  end\nend\n",
+    "consumer": "def loud(text)\n  text.upcase\nend\n\nloud(\"a\")\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": "A"
+      },
+      {
+        "returns": "A"
+      }
+    ]
+  },
+  {
+    "label": "untouched: a changed top-level method the consumer never calls",
+    "before": "1.zero?\ndef helper\n  1\nend\n",
+    "after": "2.zero?\ndef helper\n  2\nend\n",
+    "consumer": "def measure(thing)\n  thing.size\nend\n\nmeasure([])\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 0
+      }
+    ]
+  },
+  {
+    "label": "untouched: a method Ruby calls itself keeps the doubt",
+    "before": "1.zero?\nclass Symbol\n  def to_proc\n    ->(thing) { \"one\" }\n  end\nend\n",
+    "after": "2.zero?\nclass Symbol\n  def to_proc\n    ->(thing) { \"two\" }\n  end\nend\n",
+    "consumer": "def names(things)\n  things.map(&:upcase)\nend\n\nnames([\"a\"])\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          "one"
+        ]
+      },
+      {
+        "returns": [
+          "two"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "untouched: a computed method name keeps the doubt",
+    "before": "1.zero?\nclass String\n  def shout\n    upcase\n  end\nend\n",
+    "after": "2.zero?\nclass String\n  def shout\n    upcase + \"!\"\n  end\nend\n",
+    "consumer": "def poke(thing, name)\n  thing.send(name)\nend\n\npoke(\"a\", :shout)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "dynamic_dispatch",
+      "load_time_unreached"
+    ],
+    "runtime": [
+      {
+        "returns": "A"
+      },
+      {
+        "returns": "A!"
+      }
+    ]
+  },
+  {
+    "label": "untouched: a method passed by name as a block keeps the doubt",
+    "before": "1.zero?\nclass String\n  def shout\n    upcase\n  end\nend\n",
+    "after": "2.zero?\nclass String\n  def shout\n    upcase + \"!\"\n  end\nend\n",
+    "consumer": "def all(things)\n  things.map(&:shout)\nend\n\nall([\"a\"])\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "load_time_unreached",
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          "A"
+        ]
+      },
+      {
+        "returns": [
+          "A!"
+        ]
+      }
+    ]
+  },
+  {
+    "label": "untouched: a method looked up by name keeps the doubt",
+    "before": "1.zero?\nclass String\n  def shout\n    upcase\n  end\nend\n",
+    "after": "2.zero?\nclass String\n  def shout\n    upcase + \"!\"\n  end\nend\n",
+    "consumer": "def find(thing)\n  thing.method(:shout).call\nend\n\nfind(\"a\")\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "load_time_unreached",
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": "A"
+      },
+      {
+        "returns": "A!"
+      }
+    ]
   }
 ]

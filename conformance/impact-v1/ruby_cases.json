@@ -532,6 +532,9 @@
     "after": "class A; ; end",
     "consumer": "A.f",
     "expected": "BREAKING",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "removed"
     ]
@@ -549,7 +552,10 @@
     "before": "class A; %w[f].each { |n| define_method(n) { 1 } }; end",
     "after": "class A; ; end",
     "consumer": "A.new.f",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed",
       "body_changed"
@@ -4334,7 +4340,10 @@
     "before": "class A; @count = 1; def self.count; @count; end; end",
     "after": "class A; @count = 2; def self.count; @count; end; end",
     "consumer": "A.count",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -4352,7 +4361,10 @@
     "before": "class A; @@n = 1; def self.n; @@n; end; end",
     "after": "class A; @@n = 2; def self.n; @@n; end; end",
     "consumer": "A.n",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -4370,7 +4382,10 @@
     "before": "class A; def self.set(v); @v=v; end; def self.v; @v; end; set 1; end",
     "after": "class A; def self.set(v); @v=v; end; def self.v; @v; end; set 2; end",
     "consumer": "A.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -4388,7 +4403,10 @@
     "before": "class A; def self.v; @v; end; end; A.instance_variable_set(:@v, 1)",
     "after": "class A; def self.v; @v; end; end; A.instance_variable_set(:@v, 2)",
     "consumer": "A.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [],
     "runtime": [
       {
@@ -4661,6 +4679,9 @@
     "after": "module R; refine String do; def smr;2;end; end; end",
     "consumer": "using R; 'x'.smr",
     "expected": "UNKNOWN",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -4796,7 +4817,10 @@
     "before": "class A; def self.reg(x); (@r ||= []) << x; end; def self.r; @r; end; end",
     "after": "class A; def self.reg(x); (@r ||= []) << x; end; def self.r; @r; end; reg 1; end",
     "consumer": "A.r",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -4852,7 +4876,10 @@
     "before": "class A; def self.mk; 1; end; @v = mk; def self.v; @v; end; end",
     "after": "class A; def self.mk; 2; end; @v = mk; def self.v; @v; end; end",
     "consumer": "A.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "transitive_body_changed"
     ],
@@ -5434,7 +5461,10 @@
     "before": "class A\n  @v = 1\nrescue\n  nil\nend\nclass A; def self.v; @v; end; end",
     "after": "class A\n  @v = 2\nrescue\n  nil\nend\nclass A; def self.v; @v; end; end",
     "consumer": "A.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -5452,7 +5482,10 @@
     "before": "class A; class << self; @w = 1; def w; A.instance_variable_get(:@x); end; end; end",
     "after": "class A; class << self; @w = 2; def w; A.instance_variable_get(:@x); end; end; end",
     "consumer": "A.singleton_class.instance_variable_get(:@w)",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -5470,7 +5503,10 @@
     "before": "class A; @a = 1; end; class A; @b = 1; def self.b; @b; end; end",
     "after": "class A; @a = 1; end; class A; @b = 2; def self.b; @b; end; end",
     "consumer": "A.b",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -5488,7 +5524,10 @@
     "before": "module M; class A; @v = 1; def self.v; @v; end; end; end",
     "after": "module M; class A; @v = 2; def self.v; @v; end; end; end",
     "consumer": "M::A.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -5775,7 +5814,10 @@
     "before": "class A; def self.opt(v); @o = v; end; def self.o; @o; end; end; class B < A; opt 1; end",
     "after": "class A; def self.opt(v); @o = v + 1; end; def self.o; @o; end; end; class B < A; opt 1; end",
     "consumer": "B.o",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "transitive_body_changed"
     ],
@@ -5793,7 +5835,10 @@
     "before": "module M; @v = 1; def self.v; @v; end; end",
     "after": "module M; @v = 2; def self.v; @v; end; end",
     "consumer": "M.v",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "expected_kinds": [
       "body_changed"
     ],
@@ -6153,7 +6198,10 @@
     "before": "class A; if true; def f; 1; end; end; def g; 3; end; end",
     "after": "class A; if 1 > 0; def f; 1; end; end; def g; 3; end; end",
     "consumer": "A.new.g",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "runtime": [
       {
         "returns": 3
@@ -6168,7 +6216,10 @@
     "before": "class A; if true; def f; 1; end; else; end; def g; 3; end; end",
     "after": "class A; if true; else; def f; 1; end; end; def g; 3; end; end",
     "consumer": "A.new.g",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "runtime": [
       {
         "returns": 3
@@ -6183,7 +6234,10 @@
     "before": "class A; def self.reg(x); @r = x; end; if true; reg 1; end; def g; 3; end; end",
     "after": "class A; def self.reg(x); @r = x; end; if true; reg 2; end; def g; 3; end; end",
     "consumer": "A.new.g",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "runtime": [
       {
         "returns": 3
@@ -6298,7 +6352,10 @@
     "before": "class A; def self.reg(x); @r = x; end; reg 1 if true; def g; 3; end; end",
     "after": "class A; def self.reg(x); @r = x; end; reg 2 if true; def g; 3; end; end",
     "consumer": "A.new.g",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "runtime": [
       {
         "returns": 3
@@ -6313,7 +6370,10 @@
     "before": "class A; def self.reg(x); @r = x; end; reg 1 if true; def g; 3; end; end",
     "after": "class A; def self.reg(x); @r = x; end; reg 1 unless true; def g; 3; end; end",
     "consumer": "A.new.g",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
+    "expected_load_time": [
+      "load_time_reached"
+    ],
     "runtime": [
       {
         "returns": 3
@@ -7632,8 +7692,9 @@
     "before": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 1\n  end\nend\n",
     "after": "module Dep\n  class Hidden\n    LIST = []\n    LIST << 2\n  end\nend\n",
     "consumer": "require \"dep\" unless defined?(Dep)\n1\n",
-    "expected": "UNKNOWN",
-    "expected_unchecked": [
+    "expected": "BEHAVIORAL",
+    "expected_unchecked": [],
+    "expected_load_time": [
       "load_time_required"
     ],
     "runtime": [

@@ -4,7 +4,9 @@ The Rust and Ruby CLI suites read `ruby_cases.json` from this checkout. Each
 case supplies the dependency `before` and `after`, the `consumer` source and
 the expected verdict. Optional fields assert the affected call count, the
 sorted change kinds (`expected_kinds`) and the sorted checks of the unchecked
-findings (`expected_unchecked`). Both suites name the dependency file
+findings (`expected_unchecked`). `expected_load_time` lists the sorted checks of
+the load-time changes the consumer runs; both suites take it to be empty when
+absent. Both suites name the dependency file
 `dep.rb`, so a consumer `require "dep"` loads it. Keep labels unique.
 
 Run `ruby conformance/impact-v1/check_runtime.rb` from the repository root to
@@ -25,7 +27,8 @@ it marks a place where the analyzers are deliberately conservative.
 Known gaps, recorded here because such cases would fail this check:
 
 - load-time code that changes state a consumer reads through an unrelated
-  class is reported as UNKNOWN, not traced to the call that reads it;
+  class is reported as BEHAVIORAL when the consumer runs it and UNKNOWN when
+  it may not, never traced to the call that reads it;
 - an object that reaches the core library through a value the analyzers cannot
   type (the result of another call, a block argument) is matched by method
   name only, so a changed `==` or `to_s` on it is UNKNOWN or missed when the

@@ -8498,5 +8498,117 @@
         "returns": "A!"
       }
     ]
+  },
+  {
+    "label": "fallback: a changed method_missing may answer a call on an untyped receiver",
+    "before": "class Object\n  def method_missing(name, *arguments)\n    1\n  end\nend\n",
+    "after": "class Object\n  def method_missing(name, *arguments)\n    2\n  end\nend\n",
+    "consumer": "def poke(thing)\n  thing.wobble\nend\n\npoke(Object.new)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "fallback: an added method_missing may answer a call on an untyped receiver",
+    "before": "class Ghost\n  def size\n    0\n  end\nend\n",
+    "after": "class Ghost\n  def size\n    0\n  end\n\n  def method_missing(name, *arguments)\n    1\n  end\nend\n",
+    "consumer": "def poke(thing)\n  thing.wobble\nend\n\npoke(Ghost.new)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "raises": "NoMethodError"
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "fallback: a removed method_missing may have answered a call on an untyped receiver",
+    "before": "class Ghost\n  def size\n    0\n  end\n\n  def method_missing(name, *arguments)\n    1\n  end\nend\n",
+    "after": "class Ghost\n  def size\n    0\n  end\nend\n",
+    "consumer": "def poke(thing)\n  thing.wobble\nend\n\npoke(Ghost.new)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
+  },
+  {
+    "label": "fallback: a changed respond_to_missing? may answer respond_to? on an untyped receiver",
+    "before": "class Ghost\n  def respond_to_missing?(name, include_private = false)\n    false\n  end\nend\n",
+    "after": "class Ghost\n  def respond_to_missing?(name, include_private = false)\n    true\n  end\nend\n",
+    "consumer": "def asks(thing)\n  thing.respond_to?(:wobble)\nend\n\nasks(Ghost.new)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "returns": false
+      },
+      {
+        "returns": true
+      }
+    ]
+  },
+  {
+    "label": "fallback: a changed method_missing the consumer cannot meet",
+    "before": "class Ghost\n  def method_missing(name, *arguments)\n    1\n  end\nend\n",
+    "after": "class Ghost\n  def method_missing(name, *arguments)\n    2\n  end\nend\n",
+    "consumer": "def measure(thing)\n  thing.size\nend\n\nmeasure([])\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 0
+      },
+      {
+        "returns": 0
+      }
+    ]
+  },
+  {
+    "label": "fallback: an added method_missing in a class Ruby defines keeps the doubt",
+    "before": "class Object\n  def helper\n    0\n  end\nend\n",
+    "after": "class Object\n  def helper\n    0\n  end\n\n  def method_missing(name, *arguments)\n    1\n  end\nend\n",
+    "consumer": "def poke(thing)\n  thing.wobble\nend\n\npoke(Object.new)\n",
+    "expected": "UNKNOWN",
+    "expected_kinds": [],
+    "expected_unchecked": [
+      "unresolved_receiver"
+    ],
+    "runtime": [
+      {
+        "raises": "NoMethodError"
+      },
+      {
+        "returns": 1
+      }
+    ]
   }
 ]

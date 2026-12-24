@@ -33,8 +33,6 @@ Known gaps, recorded here because such cases would fail this check:
   type (the result of another call, a block argument) is matched by method
   name only, so a changed `==` or `to_s` on it is UNKNOWN or missed when the
   consumer never names the method;
-- a changed `method_missing` is followed for a receiver of known type only: a
-  call it answers on a receiver the analyzers cannot type is missed;
 - `method_added`, `const_added` and other hooks besides `inherited`,
   `included`, `extended` and `prepended` are not followed.
 

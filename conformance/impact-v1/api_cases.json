@@ -352,5 +352,213 @@
         "Widget#size"
       ]
     ]
+  },
+  {
+    "label": "a class becomes a module",
+    "before": "class A;end",
+    "after": "module A;end",
+    "expected": [
+      [
+        "kind_changed",
+        "A"
+      ]
+    ]
+  },
+  {
+    "label": "a constant becomes a class",
+    "before": "A=1",
+    "after": "class A;end",
+    "expected": [
+      [
+        "kind_changed",
+        "A"
+      ]
+    ]
+  },
+  {
+    "label": "a class becomes a constant, and what it held is not listed",
+    "before": "class A;def f;end;end",
+    "after": "A=1",
+    "expected": [
+      [
+        "kind_changed",
+        "A"
+      ]
+    ]
+  },
+  {
+    "label": "a class written another way: nothing public",
+    "before": "A=Class.new",
+    "after": "class A;end",
+    "expected": []
+  },
+  {
+    "label": "a constructor takes another argument",
+    "before": "class A;def initialize(a);end;end",
+    "after": "class A;def initialize(a,b);end;end",
+    "expected": [
+      [
+        "signature_narrowed",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a class gains a constructor that needs an argument",
+    "before": "class A;end",
+    "after": "class A;def initialize(a);end;end",
+    "expected": [
+      [
+        "signature_narrowed",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a class gains a constructor over an unknown one",
+    "before": "class A<StandardError;end",
+    "after": "class A<StandardError;def initialize(a);end;end",
+    "expected": [
+      [
+        "signature_changed",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a class drops its constructor",
+    "before": "class A;def initialize(a);end;end",
+    "after": "class A;end",
+    "expected": [
+      [
+        "signature_narrowed",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a constructor body changes",
+    "before": "class A;def initialize;@a=1;end;end",
+    "after": "class A;def initialize;@a=2;end;end",
+    "expected": [
+      [
+        "body_changed",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a module gains initialize: nothing public",
+    "before": "module A;end",
+    "after": "module A;def initialize(a);end;end",
+    "expected": []
+  },
+  {
+    "label": "a class makes new private",
+    "before": "class A;end",
+    "after": "class A;private_class_method :new;end",
+    "expected": [
+      [
+        "visibility_restricted",
+        "A#initialize"
+      ]
+    ]
+  },
+  {
+    "label": "a constructor behind a private new changes: nothing public",
+    "before": "class A;private_class_method :new;def initialize(a);end;end",
+    "after": "class A;private_class_method :new;def initialize(a,b);end;end",
+    "expected": []
+  },
+  {
+    "label": "a method moves to a new parent",
+    "before": "class A;def f;end;end",
+    "after": "class P;def f;end;end;class A<P;end",
+    "expected": [
+      [
+        "ancestor_added",
+        "A"
+      ],
+      [
+        "added",
+        "P"
+      ]
+    ]
+  },
+  {
+    "label": "a method moves to a private module",
+    "before": "class A;def f;end;end",
+    "after": "class A;module M;def f;end;end;private_constant :M;include M;end",
+    "expected": [
+      [
+        "ancestor_added",
+        "A"
+      ]
+    ]
+  },
+  {
+    "label": "a method moves to a parent and changes",
+    "before": "class P;end;class A<P;def f(a);end;end",
+    "after": "class P;def f;end;end;class A<P;end",
+    "expected": [
+      [
+        "signature_narrowed",
+        "A#f"
+      ],
+      [
+        "added",
+        "P#f"
+      ]
+    ]
+  },
+  {
+    "label": "an override takes fewer calls than what it overrides",
+    "before": "class P;def f(a=1);end;end;class A<P;end",
+    "after": "class P;def f(a=1);end;end;class A<P;def f(a);end;end",
+    "expected": [
+      [
+        "signature_narrowed",
+        "A#f"
+      ]
+    ]
+  },
+  {
+    "label": "an override does the same",
+    "before": "class P;def f;1;end;end;class A<P;end",
+    "after": "class P;def f;1;end;end;class A<P;def f;1;end;end",
+    "expected": []
+  },
+  {
+    "label": "an inherited method is undefined",
+    "before": "class P;def f;end;end;class A<P;end",
+    "after": "class P;def f;end;end;class A<P;undef f;end",
+    "expected": [
+      [
+        "visibility_restricted",
+        "A#f"
+      ]
+    ]
+  },
+  {
+    "label": "an inherited method becomes private",
+    "before": "class P;def f;end;end;class A<P;end",
+    "after": "class P;def f;end;end;class A<P;private :f;end",
+    "expected": [
+      [
+        "visibility_restricted",
+        "A#f"
+      ]
+    ]
+  },
+  {
+    "label": "a constant moves to a parent",
+    "before": "class P;end;class A<P;X=1;end",
+    "after": "class P;X=1;end;class A<P;end",
+    "expected": [
+      [
+        "added",
+        "P::X"
+      ]
+    ]
   }
 ]

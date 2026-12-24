@@ -2,8 +2,10 @@
 
 The Rust and Ruby CLI suites read `ruby_cases.json` from this checkout. Each
 case supplies the dependency `before` and `after`, the `consumer` source and
-the expected verdict. Optional fields assert the affected call count and
-sorted change kinds. Keep labels unique.
+the expected verdict. Optional fields assert the affected call count, the
+sorted change kinds (`expected_kinds`) and the sorted checks of the unchecked
+findings (`expected_unchecked`). Both suites name the dependency file
+`dep.rb`, so a consumer `require "dep"` loads it. Keep labels unique.
 
 Run `ruby conformance/impact-v1/check_runtime.rb` from the repository root to
 execute every case against both dependency versions. CI runs it too. It fails

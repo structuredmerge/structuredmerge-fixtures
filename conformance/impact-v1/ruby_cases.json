@@ -7869,5 +7869,73 @@
         "returns": 1
       }
     ]
+  },
+  {
+    "label": "hidden reach: method() in a called method, only a constant changed",
+    "before": "module Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    method(name).call\n  end\n\n  def self.a\n    1\n  end\nend\n",
+    "after": "module Dep\n  VERSION = \"2\"\n\n  def self.run(name)\n    method(name).call\n  end\n\n  def self.a\n    1\n  end\nend\n",
+    "consumer": "Dep.run(:a)\n",
+    "expected": "SAFE",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hidden reach: method() in a called method, a method changed",
+    "before": "module Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    method(name).call\n  end\n\n  def self.a\n    1\n  end\nend\n",
+    "after": "module Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    method(name).call\n  end\n\n  def self.a\n    2\n  end\nend\n",
+    "consumer": "Dep.run(:a)\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "hidden_reach"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hidden reach: instance_method in a called method, only a constant changed",
+    "before": "class Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    instance_method(name).bind(new).call\n  end\n\n  def a\n    1\n  end\nend\n",
+    "after": "class Dep\n  VERSION = \"2\"\n\n  def self.run(name)\n    instance_method(name).bind(new).call\n  end\n\n  def a\n    1\n  end\nend\n",
+    "consumer": "Dep.run(:a)\n",
+    "expected": "SAFE",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hidden reach: instance_method in a called method, a method changed",
+    "before": "class Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    instance_method(name).bind(new).call\n  end\n\n  def a\n    1\n  end\nend\n",
+    "after": "class Dep\n  VERSION = \"1\"\n\n  def self.run(name)\n    instance_method(name).bind(new).call\n  end\n\n  def a\n    2\n  end\nend\n",
+    "consumer": "Dep.run(:a)\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "hidden_reach"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
   }
 ]

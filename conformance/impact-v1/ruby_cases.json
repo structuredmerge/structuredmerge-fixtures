@@ -6685,5 +6685,125 @@
         "raises": "NoMethodError"
       }
     ]
+  },
+  {
+    "label": "quote style: single to double quotes",
+    "before": "module D\n  def self.f\n    'a'.upcase\n  end\nend\n",
+    "after": "module D\n  def self.f\n    \"a\".upcase\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": "A"
+      },
+      {
+        "returns": "A"
+      }
+    ]
+  },
+  {
+    "label": "quote style: empty string",
+    "before": "module D\n  def self.f\n    ''\n  end\nend\n",
+    "after": "module D\n  def self.f\n    \"\"\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": ""
+      },
+      {
+        "returns": ""
+      }
+    ]
+  },
+  {
+    "label": "quote style: constant value",
+    "before": "module D\n  NAME = 'a'\nend\n",
+    "after": "module D\n  NAME = \"a\"\nend\n",
+    "consumer": "D::NAME\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "a"
+      }
+    ]
+  },
+  {
+    "label": "quote style: backslash escape gains meaning",
+    "before": "module D\n  def self.f\n    'a\\nb'\n  end\nend\n",
+    "after": "module D\n  def self.f\n    \"a\\nb\"\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a\\nb"
+      },
+      {
+        "returns": "a\nb"
+      }
+    ]
+  },
+  {
+    "label": "quote style: tab escape gains meaning",
+    "before": "module D\n  def self.f\n    'a\\tb'\n  end\nend\n",
+    "after": "module D\n  def self.f\n    \"a\\tb\"\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a\\tb"
+      },
+      {
+        "returns": "a\tb"
+      }
+    ]
+  },
+  {
+    "label": "quote style: interpolation gains meaning",
+    "before": "module D\n  def self.f\n    x = 1\n    'a#{x}'\n  end\nend\n",
+    "after": "module D\n  def self.f\n    x = 1\n    \"a#{x}\"\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a#{x}"
+      },
+      {
+        "returns": "a1"
+      }
+    ]
+  },
+  {
+    "label": "quote style: content changed",
+    "before": "module D\n  def self.f\n    'a'\n  end\nend\n",
+    "after": "module D\n  def self.f\n    \"b\"\n  end\nend\n",
+    "consumer": "D.f\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": "a"
+      },
+      {
+        "returns": "b"
+      }
+    ]
   }
 ]

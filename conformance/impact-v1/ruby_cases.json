@@ -6805,5 +6805,249 @@
         "returns": "b"
       }
     ]
+  },
+  {
+    "label": "guard style: modifier if to block if",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if c\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          1,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: block if to modifier if",
+    "before": "module D\n  def self.f(c)\n    if c\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          1,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier unless to block unless",
+    "before": "module D\n  def self.f(c)\n    1 unless c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    unless c\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          null,
+          1
+        ]
+      },
+      {
+        "returns": [
+          null,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if with multi-line call to block if",
+    "before": "module D\n  def self.f(c)\n    g(\n      1,\n      2,\n    ) if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if c\n      g(\n        1,\n        2\n      )\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": [
+          [
+            1,
+            2
+          ],
+          null
+        ]
+      },
+      {
+        "returns": [
+          [
+            1,
+            2
+          ],
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if to block unless",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    unless c\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          null,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if to block if with else",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if c\n      1\n    else\n      2\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if to block if, body changed",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if c\n      2\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          2,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if to block if, condition changed",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if !c\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          null,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: modifier if to block if with a second statement",
+    "before": "module D\n  def self.f(c)\n    1 if c\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if c\n      g(0)\n      1\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          1,
+          null
+        ]
+      },
+      {
+        "returns": [
+          1,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "label": "guard style: assigning condition, modifier to block",
+    "before": "module D\n  def self.f(c)\n    y if (y = c)\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "after": "module D\n  def self.f(c)\n    if (y = c)\n      y\n    end\n  end\n  def self.g(*a)\n    a\n  end\n\n  def self.y\n    :method\n  end\nend\n",
+    "consumer": "[D.f(true), D.f(false)]\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed",
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": [
+          "method",
+          null
+        ]
+      },
+      {
+        "returns": [
+          true,
+          null
+        ]
+      }
+    ]
   }
 ]

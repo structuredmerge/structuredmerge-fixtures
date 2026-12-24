@@ -6,6 +6,7 @@
 
 - Add shared Ruby dependency impact cases for both CLIs and a runtime check that executes every case: recorded outcomes must match, and SAFE cases must behave the same before and after.
 - Add impact cases for load-time code, implicit calls (`to_s`, `==`, `each`, hooks), protected visibility, core extensions and `frozen_string_literal`.
+- Add impact cases for declarations inside class-body and top-level conditionals. The existing `class body conditional def` case now expects BEHAVIORAL, because a method declared in a conditional is followed like any other.
 
 - Add merge-driver v1 conformance subset (`conformance/merge-driver-v1`) covering two-sided disjoint-edit merges across twelve format families plus designed fail-closed cases (YAML flow-style, HTML unowned edits), with a portable runner (`tools/check_merge_driver_conformance.py`) for any installed full `smorg*` CLI.
 

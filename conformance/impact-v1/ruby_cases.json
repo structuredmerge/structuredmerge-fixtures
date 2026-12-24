@@ -5344,9 +5344,8 @@
     "before": "class A; if true; def f;1;end; end; end",
     "after": "class A; if true; def f;2;end; end; end",
     "consumer": "A.new.f",
-    "expected": "UNKNOWN",
+    "expected": "BEHAVIORAL",
     "expected_kinds": [
-      "body_changed",
       "body_changed"
     ],
     "runtime": [
@@ -6110,6 +6109,247 @@
       },
       {
         "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional method body changed, sibling called",
+    "before": "class A; if true; def f; 1; end; end; def g; 3; end; end",
+    "after": "class A; if true; def f; 2; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional method body changed, method called",
+    "before": "class A; if true; def f; 1; end; end; def g; 3; end; end",
+    "after": "class A; if true; def f; 2; end; end; def g; 3; end; end",
+    "consumer": "A.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional predicate changed",
+    "before": "class A; if true; def f; 1; end; end; def g; 3; end; end",
+    "after": "class A; if 1 > 0; def f; 1; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: method moves to the other branch",
+    "before": "class A; if true; def f; 1; end; else; end; def g; 3; end; end",
+    "after": "class A; if true; else; def f; 1; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: statement inside conditional changed",
+    "before": "class A; def self.reg(x); @r = x; end; if true; reg 1; end; def g; 3; end; end",
+    "after": "class A; def self.reg(x); @r = x; end; if true; reg 2; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: unless/else method body changed, sibling called",
+    "before": "class A; unless false; def f; 1; end; else; def h; 1; end; end; def g; 3; end; end",
+    "after": "class A; unless false; def f; 2; end; else; def h; 5; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: elsif method body changed, sibling called",
+    "before": "class A; if false; def f; 1; end; elsif true; def h; 1; end; end; def g; 3; end; end",
+    "after": "class A; if false; def f; 1; end; elsif true; def h; 2; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: top-level conditional class, method body changed",
+    "before": "if true; class A; def f; 1; end; def g; 3; end; end; end",
+    "after": "if true; class A; def f; 2; end; def g; 3; end; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: top-level conditional class, called method changed",
+    "before": "if true; class A; def f; 1; end; def g; 3; end; end; end",
+    "after": "if true; class A; def f; 2; end; def g; 3; end; end; end",
+    "consumer": "A.new.f",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional constant changed",
+    "before": "class A; if true; X = 1; end; def g; 3; end; end",
+    "after": "class A; if true; X = 2; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional constant changed, constant read",
+    "before": "class A; if true; X = 1; end; def g; 3; end; end",
+    "after": "class A; if true; X = 2; end; def g; 3; end; end",
+    "consumer": "A::X",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: modifier conditional statement changed",
+    "before": "class A; def self.reg(x); @r = x; end; reg 1 if true; def g; 3; end; end",
+    "after": "class A; def self.reg(x); @r = x; end; reg 2 if true; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: modifier flips to unless",
+    "before": "class A; def self.reg(x); @r = x; end; reg 1 if true; def g; 3; end; end",
+    "after": "class A; def self.reg(x); @r = x; end; reg 1 unless true; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "UNKNOWN",
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: nested conditional method body changed, sibling called",
+    "before": "class A; if true; if true; def f; 1; end; end; end; def g; 3; end; end",
+    "after": "class A; if true; if true; def f; 2; end; end; end; def g; 3; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
+      }
+    ]
+  },
+  {
+    "label": "class-body conditional: conditional private method body changed, sibling called",
+    "before": "class A; def g; 3; end; if true; private; def f; 1; end; end; end",
+    "after": "class A; def g; 3; end; if true; private; def f; 2; end; end; end",
+    "consumer": "A.new.g",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 3
+      },
+      {
+        "returns": 3
       }
     ]
   }

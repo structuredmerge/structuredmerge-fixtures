@@ -4778,8 +4778,7 @@
     "before": "class A; def f;1;end; end",
     "after": "require 'set'\nclass A; def f;1;end; end",
     "consumer": "A.new.f",
-    "expected": "SAFE",
-    "expected_kinds": [],
+    "expected": "UNKNOWN",
     "runtime": [
       {
         "returns": 1
@@ -4787,6 +4786,9 @@
       {
         "returns": 1
       }
+    ],
+    "expected_unchecked": [
+      "requires_changed"
     ]
   },
   {
@@ -7813,6 +7815,58 @@
       },
       {
         "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "requires: a dependency file starts requiring an outside library",
+    "before": "module Dep\n  def self.a\n    1\n  end\nend\n",
+    "after": "require \"set\"\n\nmodule Dep\n  def self.a\n    1\n  end\nend\n",
+    "consumer": "Dep.a\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "requires_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "requires: a dependency file stops requiring an outside library",
+    "before": "require \"set\"\n\nmodule Dep\n  def self.a\n    1\n  end\nend\n",
+    "after": "module Dep\n  def self.a\n    1\n  end\nend\n",
+    "consumer": "Dep.a\n",
+    "expected": "UNKNOWN",
+    "expected_unchecked": [
+      "requires_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "requires: a dependency file keeps the outside library it requires",
+    "before": "require \"set\"\n\nmodule Dep\n  def self.a\n    1\n  end\nend\n",
+    "after": "require \"set\"\n\nmodule Dep\n  def self.a\n    1\n  end\nend\n",
+    "consumer": "Dep.a\n",
+    "expected": "SAFE",
+    "expected_unchecked": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
       }
     ]
   }

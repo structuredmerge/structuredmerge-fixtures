@@ -6352,5 +6352,338 @@
         "returns": 3
       }
     ]
+  },
+  {
+    "label": "hook mixin: included hook extends ClassMethods, class method called",
+    "before": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Concern\nend\nK.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: included hook extends ClassMethods, sibling called",
+    "before": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Concern\nend\nK.other\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: included hook extends ClassMethods, subclass calls class method",
+    "before": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n\n      def other\n        1\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Concern\nend\nclass L < K\nend\nL.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: extended hook extends another module, method called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "consumer": "module V\n  extend Dep::Basic\nend\nV.major\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: extended hook extends another module, sibling called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "consumer": "module V\n  extend Dep::Basic\nend\nV.minor\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: class_eval block extends through a hook, method called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "consumer": "module V\nend\nV.class_eval do\n  extend Dep::Basic\nend\nV.major\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: class_eval block extends through a hook, sibling called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\n\n  module Basic\n    class << self\n      def extended(base)\n        base.extend(Api)\n      end\n    end\n  end\nend\n",
+    "consumer": "module V\nend\nV.class_eval do\n  extend Dep::Basic\nend\nV.minor\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: explicit receiver extend, method called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "consumer": "module V\nend\nV.extend(Dep::Api)\nV.major\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: explicit receiver extend, sibling called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "consumer": "module V\nend\nV.extend(Dep::Api)\nV.minor\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: explicit receiver include, method called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "consumer": "class K\nend\nK.include(Dep::Api)\nK.new.major\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: send include, method called",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "consumer": "class K\nend\nK.send(:include, Dep::Api)\nK.new.major\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: nested module extended from outside its body",
+    "before": "module Dep\n  module Api\n    def major\n      1\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Api\n    def major\n      2\n    end\n\n    def minor\n      1\n    end\n  end\nend\n",
+    "consumer": "module App\n  module V\n  end\n  V.extend(Dep::Api)\n  V.major\nend\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: hook sends include, instance method called",
+    "before": "module Dep\n  module Tools\n    def self.included(base)\n      base.send(:include, InstanceMethods)\n    end\n\n    module InstanceMethods\n      def run\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Tools\n    def self.included(base)\n      base.send(:include, InstanceMethods)\n    end\n\n    module InstanceMethods\n      def run\n        2\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Tools\nend\nK.new.run\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: hook class_eval includes and extends, class method called",
+    "before": "module Dep\n  module Tools\n    def self.included(base)\n      base.class_eval do\n        include InstanceMethods\n        extend ClassMethods\n      end\n    end\n\n    module InstanceMethods\n      def run\n        1\n      end\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Tools\n    def self.included(base)\n      base.class_eval do\n        include InstanceMethods\n        extend ClassMethods\n      end\n    end\n\n    module InstanceMethods\n      def run\n        1\n      end\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Tools\nend\nK.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: hook class_eval includes and extends, instance method called",
+    "before": "module Dep\n  module Tools\n    def self.included(base)\n      base.class_eval do\n        include InstanceMethods\n        extend ClassMethods\n      end\n    end\n\n    module InstanceMethods\n      def run\n        1\n      end\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Tools\n    def self.included(base)\n      base.class_eval do\n        include InstanceMethods\n        extend ClassMethods\n      end\n    end\n\n    module InstanceMethods\n      def run\n        1\n      end\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Tools\nend\nK.new.run\n",
+    "expected": "SAFE",
+    "expected_kinds": [],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 1
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: prepended hook prepends to the singleton class",
+    "before": "module Dep\n  module Tools\n    def self.prepended(base)\n      base.singleton_class.prepend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Tools\n    def self.prepended(base)\n      base.singleton_class.prepend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  prepend Dep::Tools\nend\nK.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: hook includes a module with its own hook",
+    "before": "module Dep\n  module Inner\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\n\n  module Outer\n    def self.included(base)\n      base.include(Inner)\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Inner\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        2\n      end\n    end\n  end\n\n  module Outer\n    def self.included(base)\n      base.include(Inner)\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Outer\nend\nK.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: ActiveSupport::Concern ClassMethods, class method called",
+    "before": "module ActiveSupport\n  module Concern\n    def append_features(base)\n      super\n      base.extend(const_get(:ClassMethods))\n    end\n  end\nend\n\nmodule Dep\n  module Tools\n    extend ActiveSupport::Concern\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module ActiveSupport\n  module Concern\n    def append_features(base)\n      super\n      base.extend(const_get(:ClassMethods))\n    end\n  end\nend\n\nmodule Dep\n  module Tools\n    extend ActiveSupport::Concern\n\n    module ClassMethods\n      def build\n        2\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Tools\nend\nK.build\n",
+    "expected": "BEHAVIORAL",
+    "expected_kinds": [
+      "body_changed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "returns": 2
+      }
+    ]
+  },
+  {
+    "label": "hook mixin: hook stops extending ClassMethods",
+    "before": "module Dep\n  module Concern\n    def self.included(base)\n      base.extend(ClassMethods)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "after": "module Dep\n  module Concern\n    def self.included(base)\n    end\n\n    module ClassMethods\n      def build\n        1\n      end\n    end\n  end\nend\n",
+    "consumer": "class K\n  include Dep::Concern\nend\nK.build\n",
+    "expected": "BREAKING",
+    "expected_kinds": [
+      "body_changed",
+      "removed"
+    ],
+    "runtime": [
+      {
+        "returns": 1
+      },
+      {
+        "raises": "NoMethodError"
+      }
+    ]
   }
 ]

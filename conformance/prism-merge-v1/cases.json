@@ -595,13 +595,13 @@
       "destination": "x = 1\n\ny = 3\n# mine at end\n",
       "expected": {
         "destination_add": {
-          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+          "output": "x = 1\n# after x\n\ny = 3\n# mine at end\n"
         },
         "destination_add_requires": {
-          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+          "output": "x = 1\n# after x\n\ny = 3\n# mine at end\n"
         },
         "destination_only": {
-          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+          "output": "x = 1\n# after x\n\ny = 3\n# mine at end\n"
         },
         "template_add": {
           "output": "x = 1\n# after x\n\ny = 2\n# end of file\n"
@@ -613,7 +613,7 @@
           "output": "x = 1\n# after x\n\ny = 2\n# end of file\n"
         },
         "destination_tail": {
-          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+          "output": "x = 1\n# after x\n\ny = 3\n# mine at end\n"
         }
       }
     },
@@ -1175,25 +1175,25 @@
       "destination": "%w[c]\n\"text\"\n",
       "expected": {
         "destination_add": {
-          "output": "%w[c]\n\"text\"\n"
+          "output": "%w[a b]\n%w[c]\n\"text\"\n"
         },
         "destination_add_requires": {
-          "output": "%w[c]\n\"text\"\n"
+          "output": "%w[a b]\n%w[c]\n\"text\"\n"
         },
         "destination_only": {
           "output": "%w[c]\n\"text\"\n"
         },
         "template_add": {
-          "output": "%w[a b]\n\"text\"\n"
+          "output": "%w[a b]\n%w[c]\n\"text\"\n"
         },
         "template_only": {
-          "output": "%w[a b]\n\"text\"\n"
+          "output": "%w[c]\n\"text\"\n"
         },
         "template_exact": {
           "output": "%w[a b]\n\"text\"\n"
         },
         "destination_tail": {
-          "output": "%w[c]\n\"text\"\n"
+          "output": "%w[c]\n\"text\"\n\n%w[a b]\n"
         }
       }
     },
@@ -1871,25 +1871,25 @@
       "destination": "class A\n  def a = 1\n  alias z a\nend\n",
       "expected": {
         "destination_add": {
-          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\n  alias z a\nend\n"
         },
         "destination_add_requires": {
-          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\n  alias z a\nend\n"
         },
         "destination_only": {
           "output": "class A\n  def a = 1\n  alias z a\nend\n"
         },
         "template_add": {
-          "output": "class A\n  def a = 1\n  alias b a\n  undef c\nend\n"
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\n  alias z a\nend\n"
         },
         "template_only": {
-          "output": "class A\n  def a = 1\n  alias b a\nend\n"
+          "output": "class A\n  def a = 1\n  alias z a\nend\n"
         },
         "template_exact": {
           "output": "class A\n  def a = 1\n  alias b a\n  undef c\nend\n"
         },
         "destination_tail": {
-          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\n  alias z a\nend\n"
         }
       }
     },
@@ -2424,10 +2424,10 @@
       "destination": "# one\n\n# mine\n",
       "expected": {
         "destination_add": {
-          "output": "# one\n# two\n# three\n\n# mine\n"
+          "output": "# one\n\n# two\n# three\n\n# mine\n"
         },
         "destination_add_requires": {
-          "output": "# one\n# two\n# three\n\n# mine\n"
+          "output": "# one\n\n# two\n# three\n\n# mine\n"
         },
         "destination_only": {
           "output": "# one\n\n# mine\n"
@@ -2442,7 +2442,7 @@
           "output": "# one\n\n# two\n# three\n"
         },
         "destination_tail": {
-          "output": "# one\n# two\n# three\n\n# mine\n"
+          "output": "# one\n\n# two\n# three\n\n# mine\n"
         }
       }
     },
@@ -2453,10 +2453,10 @@
       "destination": "# frozen_string_literal: false\n# mine\n",
       "expected": {
         "destination_add": {
-          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+          "output": "# frozen_string_literal: false\n\n# one\n\n# mine\n"
         },
         "destination_add_requires": {
-          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+          "output": "# frozen_string_literal: false\n\n# one\n\n# mine\n"
         },
         "destination_only": {
           "output": "# frozen_string_literal: false\n\n# mine\n"
@@ -2471,7 +2471,7 @@
           "output": "# frozen_string_literal: true\n\n# one\n"
         },
         "destination_tail": {
-          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+          "output": "# frozen_string_literal: false\n\n# one\n\n# mine\n"
         }
       }
     },
@@ -2860,25 +2860,25 @@
       "destination": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
       "expected": {
         "destination_add": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "destination_add_requires": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "destination_only": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_add": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_only": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_exact": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "destination_tail": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         }
       }
     },
@@ -2898,13 +2898,13 @@
           "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_add": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_only": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "template_exact": {
-          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+          "output": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
         },
         "destination_tail": {
           "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
@@ -2976,13 +2976,13 @@
       "destination": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n",
       "expected": {
         "destination_add": {
-          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
         },
         "destination_add_requires": {
-          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
         },
         "destination_only": {
-          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
         },
         "template_add": {
           "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
@@ -2994,7 +2994,7 @@
           "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\nend\n"
         },
         "destination_tail": {
-          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
         }
       }
     },
@@ -3289,6 +3289,383 @@
         },
         "destination_tail": {
           "output": "class Greeter\n  def greet(name)\n    name.upcase\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "destination_comments_deleted",
+      "feature": "comment_only",
+      "template": "a 1\n# tail\n",
+      "destination": "# mine\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n# tail\n# mine\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n# tail\n# mine\n"
+        },
+        "destination_only": {
+          "output": "# mine\n"
+        },
+        "template_add": {
+          "output": "a 1\n# tail\n# mine\n"
+        },
+        "template_only": {
+          "output": "# mine\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# tail\n"
+        },
+        "destination_tail": {
+          "output": "# mine\n\na 1\n# tail\n"
+        }
+      }
+    },
+    {
+      "id": "destination_comments_deleted_other_statement",
+      "feature": "comment_only",
+      "template": "if c\nend\n# tail\n",
+      "destination": "# one\n\n# two\n",
+      "expected": {
+        "destination_add": {
+          "output": "if c\nend\n# tail\n# one\n\n# two\n"
+        },
+        "destination_add_requires": {
+          "output": "if c\nend\n# tail\n# one\n\n# two\n"
+        },
+        "destination_only": {
+          "output": "# one\n\n# two\n"
+        },
+        "template_add": {
+          "output": "if c\nend\n# tail\n# one\n\n# two\n"
+        },
+        "template_only": {
+          "output": "# one\n\n# two\n"
+        },
+        "template_exact": {
+          "output": "if c\nend\n# tail\n"
+        },
+        "destination_tail": {
+          "output": "# one\n\n# two\n\nif c\nend\n# tail\n"
+        }
+      }
+    },
+    {
+      "id": "comment_repeated_at_the_end",
+      "feature": "core",
+      "template": "a 1\n# note\n\nb 1\n",
+      "destination": "a 1\n\n# tail\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n\n# tail\n# note\n\nb 1\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n\n# tail\n# note\n\nb 1\n"
+        },
+        "destination_only": {
+          "output": "a 1\n\n# tail\n"
+        },
+        "template_add": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "template_only": {
+          "output": "a 1\n# note\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n\n# tail\n\n# note\n\nb 1\n"
+        }
+      }
+    },
+    {
+      "id": "comment_repeated_after_class",
+      "feature": "begin",
+      "template": "class C\nend\n# note\n\nattr_reader :c\n",
+      "destination": "class C\nrescue E\nend\n=begin\n=end\n",
+      "expected": {
+        "destination_add": {
+          "output": "class C\nrescue E\nend\n=begin\n=end\n# note\n\nattr_reader :c\n"
+        },
+        "destination_add_requires": {
+          "output": "class C\nrescue E\nend\n=begin\n=end\n# note\n\nattr_reader :c\n"
+        },
+        "destination_only": {
+          "output": "class C\nrescue E\nend\n=begin\n=end\n"
+        },
+        "template_add": {
+          "output": "class C\nend\n# note\n\nattr_reader :c\n"
+        },
+        "template_only": {
+          "output": "class C\nend\n# note\n"
+        },
+        "template_exact": {
+          "output": "class C\nend\n# note\n\nattr_reader :c\n"
+        },
+        "destination_tail": {
+          "output": "class C\nrescue E\nend\n=begin\n=end\n\n# note\n\nattr_reader :c\n"
+        }
+      }
+    },
+    {
+      "id": "nested_statement_added_late",
+      "feature": "core",
+      "template": "a do\nend\nX = 1\n",
+      "destination": "a do\n  X = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "a do\n  X = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "a do\n  X = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "a do\n  X = 1\nend\n"
+        },
+        "template_add": {
+          "output": "a do\nend\nX = 1\n"
+        },
+        "template_only": {
+          "output": "a do\nend\n"
+        },
+        "template_exact": {
+          "output": "a do\nend\nX = 1\n"
+        },
+        "destination_tail": {
+          "output": "a do\n  X = 1\nend\n\nX = 1\n"
+        }
+      }
+    },
+    {
+      "id": "nested_class_added_late",
+      "feature": "core",
+      "template": "if b\nend\nclass B < C\n  b.freeze\nend\n",
+      "destination": "if b\n  class B\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "if b\n  class B\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "if b\n  class B\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "if b\n  class B\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "if b\nend\nclass B < C\n  b.freeze\nend\n"
+        },
+        "template_only": {
+          "output": "if b\nend\n"
+        },
+        "template_exact": {
+          "output": "if b\nend\nclass B < C\n  b.freeze\nend\n"
+        },
+        "destination_tail": {
+          "output": "if b\n  class B\n  end\nend\n\nclass B < C\n  b.freeze\nend\n"
+        }
+      }
+    },
+    {
+      "id": "example_without_counterpart_moves",
+      "feature": "yard",
+      "template": "# @example T\n#   foo\n# @return [X]\nX = 0\n",
+      "destination": "# @example U\n#   foo\nX = 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "# @example U\n#   foo\n# @example T\n#   foo\nX = 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# @example U\n#   foo\n# @example T\n#   foo\nX = 2\n"
+        },
+        "destination_only": {
+          "output": "# @example U\n#   foo\nX = 2\n"
+        },
+        "template_add": {
+          "output": "# @example T\n#   foo\n# @example U\n#   foo\n# @return [X]\nX = 0\n"
+        },
+        "template_only": {
+          "output": "# @example U\n#   foo\n# @return [X]\nX = 0\n"
+        },
+        "template_exact": {
+          "output": "# @example T\n#   foo\n# @return [X]\nX = 0\n"
+        },
+        "destination_tail": {
+          "output": "# @example U\n#   foo\n# @example T\n#   foo\nX = 2\n"
+        }
+      }
+    },
+    {
+      "id": "blank_added_after_tail",
+      "feature": "core",
+      "template": "a 1\n\n# tail\n",
+      "destination": "b 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n\n# tail\nb 1\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n\n# tail\nb 1\n"
+        },
+        "destination_only": {
+          "output": "b 1\n"
+        },
+        "template_add": {
+          "output": "a 1\n\n# tail\nb 1\n"
+        },
+        "template_only": {
+          "output": "b 1\n"
+        },
+        "template_exact": {
+          "output": "a 1\n\n# tail\n"
+        },
+        "destination_tail": {
+          "output": "b 1\n\na 1\n\n# tail\n"
+        }
+      }
+    },
+    {
+      "id": "blank_added_over_three_runs",
+      "feature": "core",
+      "template": "\nb 1\n\n# tail\n",
+      "destination": "# frozen_string_literal: true\n\n\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nb 1\n# tail\na 1\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nb 1\n# tail\na 1\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\na 1\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nb 1\n# tail\na 1\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\na 1\n"
+        },
+        "template_exact": {
+          "output": "\nb 1\n# tail\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\na 1\n\nb 1\n# tail\n"
+        }
+      }
+    },
+    {
+      "id": "blank_added_after_only_comment",
+      "feature": "comment_only",
+      "template": "# Head\n\n\n",
+      "destination": "",
+      "expected": {
+        "destination_add": {
+          "output": "# Head\n\n"
+        },
+        "destination_add_requires": {
+          "output": "# Head\n\n"
+        },
+        "destination_only": {
+          "output": "\n"
+        },
+        "template_add": {
+          "output": "# Head\n\n"
+        },
+        "template_only": {
+          "output": "\n"
+        },
+        "template_exact": {
+          "output": "# Head\n\n"
+        },
+        "destination_tail": {
+          "output": "# Head\n\n"
+        }
+      }
+    },
+    {
+      "id": "blank_removed_below_trailing_comment",
+      "feature": "core",
+      "template": "a 1\n# note\n",
+      "destination": "a 1\n\nb 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "destination_only": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "template_add": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "template_only": {
+          "output": "a 1\n# note\n\nb 1\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# note\n\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n# note\n\nb 1\n"
+        }
+      }
+    },
+    {
+      "id": "blank_removed_at_the_end",
+      "feature": "comment_only",
+      "template": "a 1\n\n",
+      "destination": "# frozen_string_literal: true\n\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\na 1\n\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\na 1\n\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\na 1\n\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_exact": {
+          "output": "a 1\n\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\na 1\n\n"
+        }
+      }
+    },
+    {
+      "id": "blank_removed_before_end",
+      "feature": "begin",
+      "template": "begin\n  a 1\n\nend\n",
+      "destination": "",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  a 1\n\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  a 1\n\nend\n"
+        },
+        "destination_only": {
+          "output": "\n"
+        },
+        "template_add": {
+          "output": "begin\n  a 1\n\nend\n"
+        },
+        "template_only": {
+          "output": "\n"
+        },
+        "template_exact": {
+          "output": "begin\n  a 1\n\nend\n"
+        },
+        "destination_tail": {
+          "output": "begin\n  a 1\n\nend\n"
         }
       }
     }

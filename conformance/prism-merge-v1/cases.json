@@ -929,7 +929,7 @@
           "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
         },
         "template_exact": {
-          "output": "gem \"a\"\n"
+          "output": "eval_gemfile \"style.gemfile\"\ngem \"a\"\n"
         },
         "destination_tail": {
           "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n\neval_gemfile \"style.gemfile\"\n"
@@ -2700,7 +2700,7 @@
           "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
         },
         "template_exact": {
-          "output": "require \"foo\"\n"
+          "output": "require \"foo\"\ngem \"bar\"\n"
         },
         "destination_tail": {
           "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n\ngem \"bar\"\n"

@@ -11,6 +11,14 @@ end
 # one
 
 # two
+=== floating_comment_deleted comment_deleted template_add
+a 1
+# e
+b 1
+---
+a 1
+
+# tail
 === comment_repeated_at_the_end comment_repeated destination_add
 a 1
 # note

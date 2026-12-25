@@ -41,3 +41,19 @@ refuse them. Add a case once the gem is fixed:
 - With template preference, a class, module or block whose doc comment only the
   destination has can raise `MissingAnalyzedLineError`: the destination's line
   numbers are looked up in the template.
+
+## Merges that change on the second run
+
+Merging a template into its own output should change nothing. `unstable.txt` has
+minimal cases where the gem breaks that, tracked in
+[structuredmerge-ruby#290](https://github.com/structuredmerge/structuredmerge-ruby/issues/290).
+Each is `=== <id> <kind> <option set>`, the template, `---`, and the destination.
+
+They fail on purpose, so CI does not run them and `cases.json` does not have them:
+
+```console
+ruby conformance/prism-merge-v1/check_stability.rb path/to/structuredmerge-ruby/gems
+```
+
+They say that the second output must equal the first, not what it should be. Once a
+case is stable, move it to `inputs.txt` and record it.

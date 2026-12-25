@@ -103,7 +103,7 @@
           "label": "Rust",
           "package_root": "rust/crates",
           "package_manager": "crates.io",
-          "repository_url": "https://github.com/structuredmerge/structuredmerge-rust"
+          "repository_url": "https://github.com/structuredmerge/structuredmerge"
         },
         {
           "id": "typescript",

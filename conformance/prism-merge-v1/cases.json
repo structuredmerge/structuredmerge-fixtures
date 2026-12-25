@@ -1,0 +1,3296 @@
+{
+  "recorded_from": {
+    "prism_merge": "8.1.0",
+    "prism": "2.3.0"
+  },
+  "option_sets": {
+    "destination_add": {
+      "preference": "destination",
+      "add_template_only_nodes": true
+    },
+    "destination_add_requires": {
+      "preference": "destination",
+      "add_template_only_nodes": true,
+      "merge_template_requires": true
+    },
+    "destination_only": {
+      "preference": "destination",
+      "add_template_only_nodes": false
+    },
+    "template_add": {
+      "preference": "template",
+      "add_template_only_nodes": true
+    },
+    "template_only": {
+      "preference": "template",
+      "add_template_only_nodes": false
+    },
+    "template_exact": {
+      "preference": "template",
+      "add_template_only_nodes": true,
+      "remove_template_missing_nodes": true
+    },
+    "destination_tail": {
+      "preference": "destination",
+      "add_template_only_nodes": true,
+      "template_only_placement": "destination_tail"
+    }
+  },
+  "cases": [
+    {
+      "id": "add_method",
+      "feature": "core",
+      "template": "class A\n  def a\n    1\n  end\n\n  def b\n    2\n  end\nend\n",
+      "destination": "class A\n  def a\n    10\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a\n    10\n  end\n\n  def b\n    2\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a\n    10\n  end\n\n  def b\n    2\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a\n    10\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a\n    1\n  end\n\n  def b\n    2\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a\n    1\n  end\n\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a\n    1\n  end\n\n  def b\n    2\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a\n    10\n  end\n\n  def b\n    2\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "keep_destination_method",
+      "feature": "core",
+      "template": "class A\n  def a = 1\nend\n",
+      "destination": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\n\n  # Mine.\n  def z = 26\nend\n"
+        }
+      }
+    },
+    {
+      "id": "private_method",
+      "feature": "core",
+      "template": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n",
+      "destination": "class A\n  def a = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a = 1\n\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\n\n  private\n\n  def b = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "constant",
+      "feature": "core",
+      "template": "class A\n  X = 1\n  Y = 2\nend\n",
+      "destination": "class A\n  X = 5\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  X = 5\n  Y = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  X = 5\n  Y = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  X = 5\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  X = 1\n  Y = 2\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  X = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  X = 1\n  Y = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  X = 5\n  Y = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "attr_reader",
+      "feature": "core",
+      "template": "class A\n  attr_reader :a\n  attr_reader :b\nend\n",
+      "destination": "class A\n  attr_reader :a\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  attr_reader :a\n  attr_reader :b\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  attr_reader :a\n  attr_reader :b\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  attr_reader :a\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  attr_reader :a\n  attr_reader :b\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  attr_reader :a\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  attr_reader :a\n  attr_reader :b\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  attr_reader :a\n  attr_reader :b\nend\n"
+        }
+      }
+    },
+    {
+      "id": "include_module",
+      "feature": "core",
+      "template": "class A\n  include B\n  include C\n  def a = 1\nend\n",
+      "destination": "class A\n  include B\n  def a = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  include B\n  include C\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  include B\n  include C\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  include B\n  def a = 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  include B\n  include C\n  def a = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  include B\n  def a = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  include B\n  include C\n  def a = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  include B\n  include C\n  def a = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "require_added",
+      "feature": "core",
+      "template": "require \"a\"\nrequire \"b\"\n\nA.run\n",
+      "destination": "require \"a\"\n\nA.run\n",
+      "expected": {
+        "destination_add": {
+          "output": "require \"a\"\n\nA.run\n"
+        },
+        "destination_add_requires": {
+          "output": "require \"a\"\nrequire \"b\"\n\nA.run\n"
+        },
+        "destination_only": {
+          "output": "require \"a\"\n\nA.run\n"
+        },
+        "template_add": {
+          "output": "require \"a\"\n\nA.run\n"
+        },
+        "template_only": {
+          "output": "require \"a\"\n\nA.run\n"
+        },
+        "template_exact": {
+          "output": "require \"a\"\n\nA.run\n"
+        },
+        "destination_tail": {
+          "output": "require \"a\"\n\nA.run\n"
+        }
+      }
+    },
+    {
+      "id": "require_relative_added",
+      "feature": "core",
+      "template": "require_relative \"a\"\nrequire_relative \"b\"\nx = 1\n",
+      "destination": "require_relative \"a\"\nx = 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "require_relative \"a\"\nrequire_relative \"b\"\nx = 1\n"
+        },
+        "destination_only": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        },
+        "template_add": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        },
+        "template_only": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        },
+        "template_exact": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        },
+        "destination_tail": {
+          "output": "require_relative \"a\"\nx = 1\n"
+        }
+      }
+    },
+    {
+      "id": "gemfile_plain",
+      "feature": "core",
+      "template": "source \"https://rubygems.org\"\n\ngemspec\n\ngem \"rake\"\ngem \"rspec\", \"~> 3\"\n",
+      "destination": "source \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\", \"~> 13\"\ngem \"mine\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "source \"https://rubygems.org\"\n\nsource \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\", \"~> 13\"\ngem \"rspec\", \"~> 3\"\ngem \"mine\"\n"
+        },
+        "destination_add_requires": {
+          "output": "source \"https://rubygems.org\"\n\nsource \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\", \"~> 13\"\ngem \"rspec\", \"~> 3\"\ngem \"mine\"\n"
+        },
+        "destination_only": {
+          "output": "source \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\", \"~> 13\"\ngem \"mine\"\n"
+        },
+        "template_add": {
+          "output": "source \"https://rubygems.org\"\n\nsource \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\"\ngem \"rspec\", \"~> 3\"\ngem \"mine\"\n"
+        },
+        "template_only": {
+          "output": "source \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\"\ngem \"mine\"\n"
+        },
+        "template_exact": {
+          "output": "source \"https://rubygems.org\"\n\ngemspec\n\ngem \"rake\"\ngem \"rspec\", \"~> 3\"\n"
+        },
+        "destination_tail": {
+          "output": "source \"https://gem.coop\"\n\ngemspec\n\ngem \"rake\", \"~> 13\"\ngem \"mine\"\n\nsource \"https://rubygems.org\"\n\ngem \"rspec\", \"~> 3\"\n"
+        }
+      }
+    },
+    {
+      "id": "rake_tasks",
+      "feature": "core",
+      "template": "desc \"One\"\ntask :one do\n  puts 1\nend\n\ndesc \"Two\"\ntask :two do\n  puts 2\nend\n",
+      "destination": "desc \"One\"\ntask :one do\n  puts :mine\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask :two do\n  puts 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask :two do\n  puts 2\nend\n"
+        },
+        "destination_only": {
+          "output": "desc \"One\"\ntask :one do\n  puts :mine\nend\n"
+        },
+        "template_add": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask :two do\n  puts 2\nend\n"
+        },
+        "template_only": {
+          "output": "desc \"One\"\ntask :one do\n  puts :mine\nend\n\n"
+        },
+        "template_exact": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\nend\n\ndesc \"Two\"\ntask :two do\n  puts 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\n\ntask :two do\n  puts 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "rspec_example",
+      "feature": "core",
+      "template": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n",
+      "destination": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\nend\n"
+        },
+        "template_exact": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "RSpec.describe A do\n  it \"a\" do\n    expect(1).to eq(1)\n  end\n\n  it \"b\" do\n    expect(2).to eq(2)\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "nested_modules",
+      "feature": "core",
+      "template": "module A\n  module B\n    class C\n      def x = 1\n      def y = 2\n    end\n  end\nend\n",
+      "destination": "module A\n  module B\n    class C\n      def x = 9\n    end\n\n    class D\n    end\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "module A\n  module B\n    class C\n      def x = 9\n      def y = 2\n    end\n\n    class D\n    end\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "module A\n  module B\n    class C\n      def x = 9\n      def y = 2\n    end\n\n    class D\n    end\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "module A\n  module B\n    class C\n      def x = 9\n    end\n\n    class D\n    end\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "module A\n  module B\n    class C\n      def x = 1\n      def y = 2\n    end\n\n    class D\n    end\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "module A\n  module B\n    class C\n      def x = 1\n    end\n\n    class D\n    end\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "module A\n  module B\n    class C\n      def x = 1\n      def y = 2\n    end\n\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "module A\n  module B\n    class C\n      def x = 9\n      def y = 2\n    end\n\n    class D\n    end\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "singleton_class",
+      "feature": "core",
+      "template": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n",
+      "destination": "class A\n  class << self\n    def a = 1\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  class << self\n    def a = 1\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  class << self\n    def a = 1\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  class << self\n    def a = 1\n    def b = 2\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "method_in_if",
+      "feature": "core",
+      "template": "if RUBY_VERSION > \"3\"\n  def a = 1\n  def b = 2\nend\n",
+      "destination": "if RUBY_VERSION > \"3\"\n  def a = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\nend\n"
+        },
+        "template_add": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "template_only": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "template_exact": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "if RUBY_VERSION > \"3\"\n  def a = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "reopened_class",
+      "feature": "core",
+      "template": "class A\n  def a = 1\nend\n\nclass A\n  def b = 2\nend\n",
+      "destination": "class A\n  def a = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\nend\n\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a = 1\nend\n\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\nend\n\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\nend\n\nclass A\n  def b = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "duplicate_calls",
+      "feature": "core",
+      "template": "gem \"a\"\ngem \"a\"\ngem \"b\"\n",
+      "destination": "gem \"a\"\ngem \"b\"\ngem \"b\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "destination_add_requires": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "destination_only": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "template_add": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "template_only": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "template_exact": {
+          "output": "gem \"a\"\ngem \"b\"\n"
+        },
+        "destination_tail": {
+          "output": "gem \"a\"\ngem \"b\"\n\ngem \"a\"\n"
+        }
+      }
+    },
+    {
+      "id": "leading_comments",
+      "feature": "core",
+      "template": "# About one.\none 1\n\n# About two.\ntwo 2\n\n# About three.\nthree 3\n",
+      "destination": "# My one.\none 1\n\ntwo 2\n\n# Mine only.\nfour 4\n",
+      "expected": {
+        "destination_add": {
+          "output": "# My one.\none 1\n\ntwo 2\n\n# About three.\nthree 3\n# Mine only.\nfour 4\n"
+        },
+        "destination_add_requires": {
+          "output": "# My one.\none 1\n\ntwo 2\n\n# About three.\nthree 3\n# Mine only.\nfour 4\n"
+        },
+        "destination_only": {
+          "output": "# My one.\none 1\n\ntwo 2\n\n# Mine only.\nfour 4\n"
+        },
+        "template_add": {
+          "output": "# About one.\none 1\n\n# About two.\ntwo 2\n\n# About three.\nthree 3\n# Mine only.\nfour 4\n"
+        },
+        "template_only": {
+          "output": "# About one.\none 1\n\n# About two.\ntwo 2\n\n# Mine only.\nfour 4\n"
+        },
+        "template_exact": {
+          "output": "# About one.\none 1\n\n# About two.\ntwo 2\n\n# About three.\nthree 3\n# Mine only.\n"
+        },
+        "destination_tail": {
+          "output": "# My one.\none 1\n\ntwo 2\n\n# Mine only.\nfour 4\n\n# About three.\nthree 3\n"
+        }
+      }
+    },
+    {
+      "id": "comment_only_in_template",
+      "feature": "core",
+      "template": "# Template comment.\nx = 1\ny = 2\n",
+      "destination": "x = 3\ny = 4\n",
+      "expected": {
+        "destination_add": {
+          "output": "x = 3\ny = 4\n"
+        },
+        "destination_add_requires": {
+          "output": "x = 3\ny = 4\n"
+        },
+        "destination_only": {
+          "output": "x = 3\ny = 4\n"
+        },
+        "template_add": {
+          "output": "# Template comment.\nx = 1\ny = 2\n"
+        },
+        "template_only": {
+          "output": "# Template comment.\nx = 1\ny = 2\n"
+        },
+        "template_exact": {
+          "output": "# Template comment.\nx = 1\ny = 2\n"
+        },
+        "destination_tail": {
+          "output": "x = 3\ny = 4\n"
+        }
+      }
+    },
+    {
+      "id": "inline_comments",
+      "feature": "core",
+      "template": "x = 1 # template x\ny = 2\nz = 3\n",
+      "destination": "x = 3\ny = 4   # dest y\nz = 5 # dest z\n",
+      "expected": {
+        "destination_add": {
+          "output": "x = 3\ny = 4   # dest y\nz = 5 # dest z\n"
+        },
+        "destination_add_requires": {
+          "output": "x = 3\ny = 4   # dest y\nz = 5 # dest z\n"
+        },
+        "destination_only": {
+          "output": "x = 3\ny = 4   # dest y\nz = 5 # dest z\n"
+        },
+        "template_add": {
+          "output": "x = 1 # template x\ny = 2   # dest y\nz = 3 # dest z\n"
+        },
+        "template_only": {
+          "output": "x = 1 # template x\ny = 2   # dest y\nz = 3 # dest z\n"
+        },
+        "template_exact": {
+          "output": "x = 1 # template x\ny = 2   # dest y\nz = 3 # dest z\n"
+        },
+        "destination_tail": {
+          "output": "x = 3\ny = 4   # dest y\nz = 5 # dest z\n"
+        }
+      }
+    },
+    {
+      "id": "trailing_comments",
+      "feature": "core",
+      "template": "x = 1\n# after x\n\ny = 2\n# end of file\n",
+      "destination": "x = 1\n\ny = 3\n# mine at end\n",
+      "expected": {
+        "destination_add": {
+          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+        },
+        "destination_add_requires": {
+          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+        },
+        "destination_only": {
+          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+        },
+        "template_add": {
+          "output": "x = 1\n# after x\n\ny = 2\n# end of file\n"
+        },
+        "template_only": {
+          "output": "x = 1\n# after x\n\ny = 2\n# end of file\n"
+        },
+        "template_exact": {
+          "output": "x = 1\n# after x\n\ny = 2\n# end of file\n"
+        },
+        "destination_tail": {
+          "output": "x = 1\n# after x\n\ny = 3\n# end of file\n"
+        }
+      }
+    },
+    {
+      "id": "blank_runs",
+      "feature": "core",
+      "template": "a 1\n\n\nb 2\n\n\n\nc 3\n",
+      "destination": "a 1\nb 9\n\n\nc 3\n\nd 4\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n\nb 2\n\nb 9\n\nc 3\n\nd 4\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n\nb 2\n\nb 9\n\nc 3\n\nd 4\n"
+        },
+        "destination_only": {
+          "output": "a 1\nb 9\n\nc 3\n\nd 4\n"
+        },
+        "template_add": {
+          "output": "a 1\n\nb 2\n\nb 9\n\nc 3\n\nd 4\n"
+        },
+        "template_only": {
+          "output": "a 1\n\nb 9\n\nc 3\n\nd 4\n"
+        },
+        "template_exact": {
+          "output": "a 1\n\nb 2\n\nc 3\n\n"
+        },
+        "destination_tail": {
+          "output": "a 1\nb 9\n\nc 3\n\nd 4\n\nb 2\n\n"
+        }
+      }
+    },
+    {
+      "id": "no_final_newline",
+      "feature": "core",
+      "template": "a 1\nb 2\n",
+      "destination": "a 1\nc 3\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\nb 2\nc 3\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\nb 2\nc 3\n"
+        },
+        "destination_only": {
+          "output": "a 1\nc 3\n"
+        },
+        "template_add": {
+          "output": "a 1\nb 2\nc 3\n"
+        },
+        "template_only": {
+          "output": "a 1\nc 3\n"
+        },
+        "template_exact": {
+          "output": "a 1\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "a 1\nc 3\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "magic_comments",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nrequire \"a\"\na 1\n",
+      "destination": "require \"a\"\nb 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nrequire \"a\"\na 1\nb 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nrequire \"a\"\na 1\nb 2\n"
+        },
+        "destination_only": {
+          "output": "require \"a\"\nb 2\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nrequire \"a\"\na 1\nb 2\n"
+        },
+        "template_only": {
+          "output": "\nrequire \"a\"\nb 2\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nrequire \"a\"\na 1\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nrequire \"a\"\nb 2\n\na 1\n"
+        }
+      }
+    },
+    {
+      "id": "magic_comment_conflict",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n# encoding: utf-8\n\na 1\n",
+      "destination": "# frozen_string_literal: false\n\n# About a.\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: false\n# encoding: utf-8\n\n# About a.\na 1\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: false\n# encoding: utf-8\n\n# About a.\na 1\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: false\n\n# About a.\na 1\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n# encoding: utf-8\n\n# About a.\na 1\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n# About a.\na 1\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n# encoding: utf-8\n\n# About a.\na 1\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: false\n# encoding: utf-8\n\n# About a.\na 1\n"
+        }
+      }
+    },
+    {
+      "id": "magic_in_destination_only",
+      "feature": "core",
+      "template": "a 1\nb 2\n",
+      "destination": "# frozen_string_literal: true\n\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\na 1\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\na 1\n"
+        },
+        "template_exact": {
+          "output": "\na 1\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\na 1\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "shebang",
+      "feature": "core",
+      "template": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Runs a.\na 1\nb 2\n",
+      "destination": "#!/usr/bin/env ruby\n\n# Mine.\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Mine.\na 1\nb 2\n"
+        },
+        "destination_add_requires": {
+          "output": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Mine.\na 1\nb 2\n"
+        },
+        "destination_only": {
+          "output": "#!/usr/bin/env ruby\n\n# Mine.\na 1\n"
+        },
+        "template_add": {
+          "output": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Runs a.\na 1\nb 2\n"
+        },
+        "template_only": {
+          "output": "#!/usr/bin/env ruby\n\n# Runs a.\na 1\n"
+        },
+        "template_exact": {
+          "output": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Runs a.\na 1\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "#!/usr/bin/env ruby\n# frozen_string_literal: true\n\n# Mine.\na 1\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "preamble_comment",
+      "feature": "core",
+      "template": "# Copyright.\n\n# About A.\nclass A\n  def a = 1\nend\n",
+      "destination": "# My copyright.\n\n# My A.\nclass A\n  def b = 2\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# My copyright.\n\n# My A.\nclass A\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# My copyright.\n\n# My A.\nclass A\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "# My copyright.\n\n# My A.\nclass A\n  def b = 2\nend\n"
+        },
+        "template_add": {
+          "output": "# Copyright.\n\n# About A.\nclass A\n  def a = 1\n  def b = 2\nend\n"
+        },
+        "template_only": {
+          "output": "# Copyright.\n\n# About A.\nclass A\n  def b = 2\nend\n"
+        },
+        "template_exact": {
+          "output": "# Copyright.\n\n# About A.\nclass A\n  def a = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "# My copyright.\n\n# My A.\nclass A\n  def a = 1\n  def b = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "similar_method",
+      "feature": "core",
+      "template": "def old_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n",
+      "destination": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        },
+        "destination_only": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        },
+        "template_add": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        },
+        "template_only": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        },
+        "template_exact": {
+          "output": "\n"
+        },
+        "destination_tail": {
+          "output": "def new_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n\ndef old_name\n  alpha_value = compute_alpha\n  beta_value = compute_beta\n  alpha_value + beta_value\nend\n"
+        }
+      }
+    },
+    {
+      "id": "signature_change",
+      "feature": "core",
+      "template": "class A\n  def a(x)\n    x + 1\n  end\nend\n",
+      "destination": "class A\n  def a(x, y)\n    x + y\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a(x)\n    x + 1\n  end\n  def a(x, y)\n    x + y\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a(x)\n    x + 1\n  end\n  def a(x, y)\n    x + y\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a(x, y)\n    x + y\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a(x)\n    x + 1\n  end\n  def a(x, y)\n    x + y\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a(x, y)\n    x + y\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a(x)\n    x + 1\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a(x)\n    x + 1\n  end\n  def a(x, y)\n    x + y\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "parameters",
+      "feature": "core",
+      "template": "class A\n  def a(x, y = 1, *z, k:, l: 2, **o, &b) = 1\n  def f(...) = g(...)\n  def r(*, **, &) = 1\nend\n",
+      "destination": "class A\n  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2\n  def f(...) = h(...)\n  def r(*, **, &) = 2\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2\n  def f(...) = h(...)\n  def r(*, **, &) = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2\n  def f(...) = h(...)\n  def r(*, **, &) = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2\n  def f(...) = h(...)\n  def r(*, **, &) = 2\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a(x, y = 1, *z, k:, l: 2, **o, &b) = 1\n  def f(...) = g(...)\n  def r(*, **, &) = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a(x, y = 1, *z, k:, l: 2, **o, &b) = 1\n  def f(...) = g(...)\n  def r(*, **, &) = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a(x, y = 1, *z, k:, l: 2, **o, &b) = 1\n  def f(...) = g(...)\n  def r(*, **, &) = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2\n  def f(...) = h(...)\n  def r(*, **, &) = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "moved_into_conditional",
+      "feature": "core",
+      "template": "eval_gemfile \"style.gemfile\"\ngem \"a\"\n",
+      "destination": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
+        },
+        "destination_only": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
+        },
+        "template_add": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
+        },
+        "template_only": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n"
+        },
+        "template_exact": {
+          "output": "gem \"a\"\n"
+        },
+        "destination_tail": {
+          "output": "gem \"a\"\nif ENV[\"CI\"]\n  eval_gemfile \"style.gemfile\"\nend\n\neval_gemfile \"style.gemfile\"\n"
+        }
+      }
+    },
+    {
+      "id": "reordered",
+      "feature": "core",
+      "template": "a 1\nb 2\nc 3\nd 4\n",
+      "destination": "c 3\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "c 3\na 1\nb 2\nd 4\n"
+        },
+        "destination_add_requires": {
+          "output": "c 3\na 1\nb 2\nd 4\n"
+        },
+        "destination_only": {
+          "output": "c 3\na 1\n"
+        },
+        "template_add": {
+          "output": "c 3\na 1\nb 2\nd 4\n"
+        },
+        "template_only": {
+          "output": "c 3\na 1\n"
+        },
+        "template_exact": {
+          "output": "c 3\na 1\nb 2\nd 4\n"
+        },
+        "destination_tail": {
+          "output": "c 3\na 1\n\nb 2\n\nd 4\n"
+        }
+      }
+    },
+    {
+      "id": "inserted_between",
+      "feature": "core",
+      "template": "a 1\n\n# About b.\nb 2\n\nc 3\n",
+      "destination": "a 1\n\nc 3\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n\n# About b.\nb 2\n\nc 3\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n\n# About b.\nb 2\n\nc 3\n"
+        },
+        "destination_only": {
+          "output": "a 1\n\nc 3\n"
+        },
+        "template_add": {
+          "output": "a 1\n\n# About b.\nb 2\n\nc 3\n"
+        },
+        "template_only": {
+          "output": "a 1\n\n# About b.\n\nc 3\n"
+        },
+        "template_exact": {
+          "output": "a 1\n\n# About b.\nb 2\n\nc 3\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n\nc 3\n\n# About b.\nb 2\n\n"
+        }
+      }
+    },
+    {
+      "id": "assignments",
+      "feature": "core",
+      "template": "@a = 1\n@@b = 2\n$c = 3\nd = 4\nE::F = 5\ng, @h = 1, 2\n",
+      "destination": "@a = 10\n@@b = 20\n$c = 30\nd = 40\nE::F = 50\ng, @h = 3, 4\n",
+      "expected": {
+        "destination_add": {
+          "output": "@a = 10\n@@b = 20\n$c = 30\nd = 40\nE::F = 50\ng, @h = 3, 4\n"
+        },
+        "destination_add_requires": {
+          "output": "@a = 10\n@@b = 20\n$c = 30\nd = 40\nE::F = 50\ng, @h = 3, 4\n"
+        },
+        "destination_only": {
+          "output": "@a = 10\n@@b = 20\n$c = 30\nd = 40\nE::F = 50\ng, @h = 3, 4\n"
+        },
+        "template_add": {
+          "output": "@a = 1\n@@b = 2\n$c = 3\nd = 4\nE::F = 5\ng, @h = 1, 2\n"
+        },
+        "template_only": {
+          "output": "@a = 1\n@@b = 2\n$c = 3\nd = 4\nE::F = 5\ng, @h = 1, 2\n"
+        },
+        "template_exact": {
+          "output": "@a = 1\n@@b = 2\n$c = 3\nd = 4\nE::F = 5\ng, @h = 1, 2\n"
+        },
+        "destination_tail": {
+          "output": "@a = 10\n@@b = 20\n$c = 30\nd = 40\nE::F = 50\ng, @h = 3, 4\n"
+        }
+      }
+    },
+    {
+      "id": "conditionals",
+      "feature": "core",
+      "template": "puts 1 if a\nputs 2 unless b\nif c\n  1\nelse\n  2\nend\n",
+      "destination": "puts 10 if a\nputs 20 unless b\nif c\n  3\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "puts 10 if a\nputs 20 unless b\nif c\n  3\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "puts 10 if a\nputs 20 unless b\nif c\n  3\nend\n"
+        },
+        "destination_only": {
+          "output": "puts 10 if a\nputs 20 unless b\nif c\n  3\nend\n"
+        },
+        "template_add": {
+          "output": "puts 1 if a\nputs 2 unless b\nif c\n  1\nelse\n  2\nend\n"
+        },
+        "template_only": {
+          "output": "puts 1 if a\nputs 2 unless b\nif c\n  1\nelse\n  2\nend\n"
+        },
+        "template_exact": {
+          "output": "puts 1 if a\nputs 2 unless b\nif c\n  1\nelse\n  2\nend\n"
+        },
+        "destination_tail": {
+          "output": "puts 10 if a\nputs 20 unless b\nif c\n  3\nend\n"
+        }
+      }
+    },
+    {
+      "id": "case_statements",
+      "feature": "core",
+      "template": "case x\nwhen 1 then a\nend\ncase y\nin Integer then b\nend\n",
+      "destination": "case x\nwhen 2 then c\nend\ncase y\nin String then d\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "case x\nwhen 2 then c\nend\ncase y\nin String then d\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "case x\nwhen 2 then c\nend\ncase y\nin String then d\nend\n"
+        },
+        "destination_only": {
+          "output": "case x\nwhen 2 then c\nend\ncase y\nin String then d\nend\n"
+        },
+        "template_add": {
+          "output": "case x\nwhen 1 then a\nend\ncase y\nin Integer then b\nend\n"
+        },
+        "template_only": {
+          "output": "case x\nwhen 1 then a\nend\ncase y\nin Integer then b\nend\n"
+        },
+        "template_exact": {
+          "output": "case x\nwhen 1 then a\nend\ncase y\nin Integer then b\nend\n"
+        },
+        "destination_tail": {
+          "output": "case x\nwhen 2 then c\nend\ncase y\nin String then d\nend\n"
+        }
+      }
+    },
+    {
+      "id": "loops",
+      "feature": "core",
+      "template": "while a\n  b\nend\nuntil c\n  d\nend\nfor i in e\n  f\nend\n",
+      "destination": "while a\n  g\nend\nuntil c\n  h\nend\nfor i in e\n  j\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "while a\n  g\nend\nuntil c\n  h\nend\nfor i in e\n  j\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "while a\n  g\nend\nuntil c\n  h\nend\nfor i in e\n  j\nend\n"
+        },
+        "destination_only": {
+          "output": "while a\n  g\nend\nuntil c\n  h\nend\nfor i in e\n  j\nend\n"
+        },
+        "template_add": {
+          "output": "while a\n  b\nend\nuntil c\n  d\nend\nfor i in e\n  f\nend\n"
+        },
+        "template_only": {
+          "output": "while a\n  b\nend\nuntil c\n  d\nend\nfor i in e\n  f\nend\n"
+        },
+        "template_exact": {
+          "output": "while a\n  b\nend\nuntil c\n  d\nend\nfor i in e\n  f\nend\n"
+        },
+        "destination_tail": {
+          "output": "while a\n  g\nend\nuntil c\n  h\nend\nfor i in e\n  j\nend\n"
+        }
+      }
+    },
+    {
+      "id": "lambdas",
+      "feature": "core",
+      "template": "->(x) { x }\n(1 + 2)\n",
+      "destination": "->(x) { y }\n(1 + 2)\nz\n",
+      "expected": {
+        "destination_add": {
+          "output": "->(x) { y }\n(1 + 2)\nz\n"
+        },
+        "destination_add_requires": {
+          "output": "->(x) { y }\n(1 + 2)\nz\n"
+        },
+        "destination_only": {
+          "output": "->(x) { y }\n(1 + 2)\nz\n"
+        },
+        "template_add": {
+          "output": "->(x) { x }\n(1 + 2)\nz\n"
+        },
+        "template_only": {
+          "output": "->(x) { x }\n(1 + 2)\nz\n"
+        },
+        "template_exact": {
+          "output": "->(x) { x }\n(1 + 2)\n"
+        },
+        "destination_tail": {
+          "output": "->(x) { y }\n(1 + 2)\nz\n"
+        }
+      }
+    },
+    {
+      "id": "operator_writes",
+      "feature": "core",
+      "template": "a.b += [1]\na.c ||= 2\nd ||= 3\n",
+      "destination": "a.b += [2]\na.c ||= 4\nd ||= 5\n",
+      "expected": {
+        "destination_add": {
+          "output": "a.b += [2]\na.c ||= 4\nd ||= 5\n"
+        },
+        "destination_add_requires": {
+          "output": "a.b += [2]\na.c ||= 4\nd ||= 5\n"
+        },
+        "destination_only": {
+          "output": "a.b += [2]\na.c ||= 4\nd ||= 5\n"
+        },
+        "template_add": {
+          "output": "a.b += [1]\na.c ||= 2\nd ||= 3\n"
+        },
+        "template_only": {
+          "output": "a.b += [1]\na.c ||= 2\nd ||= 3\n"
+        },
+        "template_exact": {
+          "output": "a.b += [1]\na.c ||= 2\nd ||= 3\n"
+        },
+        "destination_tail": {
+          "output": "a.b += [2]\na.c ||= 4\nd ||= 5\n"
+        }
+      }
+    },
+    {
+      "id": "literals",
+      "feature": "core",
+      "template": "%w[a b]\n\"text\"\n",
+      "destination": "%w[c]\n\"text\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "%w[c]\n\"text\"\n"
+        },
+        "destination_add_requires": {
+          "output": "%w[c]\n\"text\"\n"
+        },
+        "destination_only": {
+          "output": "%w[c]\n\"text\"\n"
+        },
+        "template_add": {
+          "output": "%w[a b]\n\"text\"\n"
+        },
+        "template_only": {
+          "output": "%w[a b]\n\"text\"\n"
+        },
+        "template_exact": {
+          "output": "%w[a b]\n\"text\"\n"
+        },
+        "destination_tail": {
+          "output": "%w[c]\n\"text\"\n"
+        }
+      }
+    },
+    {
+      "id": "heredoc",
+      "feature": "core",
+      "template": "class A\n  X = <<~TEXT\n    one\n  TEXT\n\n  def a = 1\nend\n",
+      "destination": "class A\n  X = <<~TEXT\n    two\n  TEXT\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  X = <<~TEXT\n    two\n  TEXT\n\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  X = <<~TEXT\n    two\n  TEXT\n\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  X = <<~TEXT\n    two\n  TEXT\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  X = <<~TEXT\n    one\n  TEXT\n\n  def a = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  X = <<~TEXT\n    one\n  TEXT\n\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  X = <<~TEXT\n    one\n  TEXT\n\n  def a = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  X = <<~TEXT\n    two\n  TEXT\n\n  def a = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "heredoc_call",
+      "feature": "core",
+      "template": "a <<~ONE, 1\n  one\nONE\nb 2\n",
+      "destination": "a <<~ONE, 1\n  mine\nONE\n",
+      "expected": {
+        "destination_add": {
+          "output": "a <<~ONE, 1\n  one\nONE\nb 2\na <<~ONE, 1\n  mine\nONE\n"
+        },
+        "destination_add_requires": {
+          "output": "a <<~ONE, 1\n  one\nONE\nb 2\na <<~ONE, 1\n  mine\nONE\n"
+        },
+        "destination_only": {
+          "output": "a <<~ONE, 1\n  mine\nONE\n"
+        },
+        "template_add": {
+          "output": "a <<~ONE, 1\n  one\nONE\nb 2\na <<~ONE, 1\n  mine\nONE\n"
+        },
+        "template_only": {
+          "output": "a <<~ONE, 1\n  mine\nONE\n"
+        },
+        "template_exact": {
+          "output": "a <<~ONE, 1\n  one\nONE\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "a <<~ONE, 1\n  mine\nONE\n\na <<~ONE, 1\n  one\nONE\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "heredoc_method",
+      "feature": "core",
+      "template": "def a\n  puts <<~T\n    one\n  T\nend\ndef b = 1\n",
+      "destination": "def a\n  puts <<~T\n    two\n  T\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "def a\n  puts <<~T\n    two\n  T\nend\ndef b = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "def a\n  puts <<~T\n    two\n  T\nend\ndef b = 1\n"
+        },
+        "destination_only": {
+          "output": "def a\n  puts <<~T\n    two\n  T\nend\n"
+        },
+        "template_add": {
+          "output": "def a\n  puts <<~T\n    one\n  T\nend\ndef b = 1\n"
+        },
+        "template_only": {
+          "output": "def a\n  puts <<~T\n    one\n  T\nend\n"
+        },
+        "template_exact": {
+          "output": "def a\n  puts <<~T\n    one\n  T\nend\ndef b = 1\n"
+        },
+        "destination_tail": {
+          "output": "def a\n  puts <<~T\n    two\n  T\nend\n\ndef b = 1\n"
+        }
+      }
+    },
+    {
+      "id": "same_line",
+      "feature": "core",
+      "template": "a 1; b 2\nc 3\n",
+      "destination": "a 1; b 3\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\nb 2\nc 3\nb 3\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\nb 2\nc 3\nb 3\n"
+        },
+        "destination_only": {
+          "output": "a 1\nb 3\n"
+        },
+        "template_add": {
+          "output": "a 1\nb 2\nc 3\nb 3\n"
+        },
+        "template_only": {
+          "output": "a 1\nb 3\n"
+        },
+        "template_exact": {
+          "output": "a 1\nb 2\nc 3\n"
+        },
+        "destination_tail": {
+          "output": "a 1\nb 3\n\nb 2\n\nc 3\n"
+        }
+      }
+    },
+    {
+      "id": "one_line_block",
+      "feature": "core",
+      "template": "foo { a 1 }\nbar { b 1 }\n",
+      "destination": "foo { a 2 }\n",
+      "expected": {
+        "destination_add": {
+          "output": "foo { a 2 }\nbar { b 1 }\n"
+        },
+        "destination_add_requires": {
+          "output": "foo { a 2 }\nbar { b 1 }\n"
+        },
+        "destination_only": {
+          "output": "foo { a 2 }\n"
+        },
+        "template_add": {
+          "output": "foo { a 1 }\nbar { b 1 }\n"
+        },
+        "template_only": {
+          "output": "foo { a 1 }\n"
+        },
+        "template_exact": {
+          "output": "foo { a 1 }\nbar { b 1 }\n"
+        },
+        "destination_tail": {
+          "output": "foo { a 2 }\n\nbar { b 1 }\n"
+        }
+      }
+    },
+    {
+      "id": "block_params",
+      "feature": "core",
+      "template": "configure do |c|\n  c.a = 1\n  c.b = 2\nend\n",
+      "destination": "configure do |c|\n  c.a = 9\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "configure do |c|\n  c.a = 9\n  c.b = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "configure do |c|\n  c.a = 9\n  c.b = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "configure do |c|\n  c.a = 9\nend\n"
+        },
+        "template_add": {
+          "output": "configure do |c|\n  c.a = 1\n  c.b = 2\nend\n"
+        },
+        "template_only": {
+          "output": "configure do |c|\n  c.a = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "configure do |c|\n  c.a = 1\n  c.b = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "configure do |c|\n  c.a = 9\n  c.b = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "block_opening_line",
+      "feature": "core",
+      "template": "foo { |x| a 1\n  b 2 }\n",
+      "destination": "foo { |x| a 1\n  c 3 }\n",
+      "expected": {
+        "destination_add": {
+          "output": "foo { |x| a 1\n  b 2\n  c 3 }\n"
+        },
+        "destination_add_requires": {
+          "output": "foo { |x| a 1\n  b 2\n  c 3 }\n"
+        },
+        "destination_only": {
+          "output": "foo { |x| a 1\n  c 3 }\n"
+        },
+        "template_add": {
+          "output": "foo { |x| a 1\n  b 2\n  c 3 }\n"
+        },
+        "template_only": {
+          "output": "foo { |x| a 1\n  c 3 }\n"
+        },
+        "template_exact": {
+          "output": "foo { |x| a 1\n  b 2 }\n"
+        },
+        "destination_tail": {
+          "output": "foo { |x| a 1\n  b 2\n  c 3 }\n"
+        }
+      }
+    },
+    {
+      "id": "empty_class",
+      "feature": "core",
+      "template": "class A\n  def a = 1\nend\n",
+      "destination": "class A\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "empty_template_class",
+      "feature": "core",
+      "template": "class A\nend\n",
+      "destination": "class A\n  def a = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "one_line_class",
+      "feature": "core",
+      "template": "class A; end\nclass B; def b = 1; end\n",
+      "destination": "class A; end\nclass B; def c = 1; end\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A; end\nclass B; def c = 1; end\n"
+        },
+        "destination_add_requires": {
+          "output": "class A; end\nclass B; def c = 1; end\n"
+        },
+        "destination_only": {
+          "output": "class A; end\nclass B; def c = 1; end\n"
+        },
+        "template_add": {
+          "output": "class A; end\nclass B; def b = 1; end\n"
+        },
+        "template_only": {
+          "output": "class A; end\nclass B; def b = 1; end\n"
+        },
+        "template_exact": {
+          "output": "class A; end\nclass B; def b = 1; end\n"
+        },
+        "destination_tail": {
+          "output": "class A; end\nclass B; def c = 1; end\n"
+        }
+      }
+    },
+    {
+      "id": "class_header",
+      "feature": "core",
+      "template": "# T doc.\nclass A < B # t\n  def a = 1\nend # end t\n",
+      "destination": "# D doc.\nclass A < C\n  def a = 2\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# D doc.\nclass A < C\n  def a = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# D doc.\nclass A < C\n  def a = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "# D doc.\nclass A < C\n  def a = 2\nend\n"
+        },
+        "template_add": {
+          "output": "# T doc.\nclass A < B # t\n  def a = 1\nend # end t\n"
+        },
+        "template_only": {
+          "output": "# T doc.\nclass A < B # t\n  def a = 1\nend # end t\n"
+        },
+        "template_exact": {
+          "output": "# T doc.\nclass A < B # t\n  def a = 1\nend # end t\n"
+        },
+        "destination_tail": {
+          "output": "# D doc.\nclass A < C\n  def a = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "nested_comments",
+      "feature": "core",
+      "template": "class A\n  # About a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\nend\n",
+      "destination": "class A\n  # Mine a.\n  def a = 1\n\n  # floating\n\n  def c = 3\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  # Mine a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\n  # floating\n\n  def c = 3\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  # Mine a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\n  # floating\n\n  def c = 3\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  # Mine a.\n  def a = 1\n\n  # floating\n\n  def c = 3\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  # About a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\n  # floating\n\n  def c = 3\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  # About a.\n  def a = 1\n\n  # floating\n\n  def c = 3\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  # About a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\n  # floating\n\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  # Mine a.\n  def a = 1\n\n  # About b.\n  def b = 2\n  # trailing in class\n  # floating\n\n  def c = 3\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gemspec",
+      "feature": "core",
+      "template": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"1\"\n  spec.add_dependency \"b\"\nend\n",
+      "destination": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.metadata[\"x\"] = \"2\"\n  spec.add_dependency \"c\"\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"2\"\n  spec.add_dependency \"b\"\n  spec.add_dependency \"c\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"2\"\n  spec.add_dependency \"b\"\n  spec.add_dependency \"c\"\nend\n"
+        },
+        "destination_only": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.metadata[\"x\"] = \"2\"\n  spec.add_dependency \"c\"\nend\n"
+        },
+        "template_add": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"1\"\n  spec.add_dependency \"b\"\n  spec.add_dependency \"c\"\nend\n"
+        },
+        "template_only": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.metadata[\"x\"] = \"1\"\n  spec.add_dependency \"c\"\nend\n"
+        },
+        "template_exact": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"1\"\n  spec.add_dependency \"b\"\nend\n"
+        },
+        "destination_tail": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.metadata[\"x\"] = \"2\"\n  spec.add_dependency \"b\"\n  spec.add_dependency \"c\"\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gemspec_renamed",
+      "feature": "core",
+      "template": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.files = Dir[\"lib/**/*\"].select { |f| File.file?(f) }\nend\n",
+      "destination": "Gem::Specification.new do |gem|\n  gem.name = \"mine\"\n  gem.files = Dir[\"*\"]\n  gem.metadata[\"k\"] = \"gem\"\n  gem.rdoc_options += [\"-x\"]\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.files = Dir[\"*\"]\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.files = Dir[\"*\"]\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        },
+        "destination_only": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.files = Dir[\"*\"]\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        },
+        "template_add": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.files = Dir[\"lib/**/*\"].select { |f| File.file?(f) }\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        },
+        "template_only": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.files = Dir[\"lib/**/*\"].select { |f| File.file?(f) }\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        },
+        "template_exact": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\n  spec.files = Dir[\"lib/**/*\"].select { |f| File.file?(f) }\nend\n"
+        },
+        "destination_tail": {
+          "output": "Gem::Specification.new do |spec|\n  spec.name = \"mine\"\n  spec.version = \"1\"\n  spec.files = Dir[\"*\"]\n  spec.metadata[\"k\"] = \"gem\"\n  spec.rdoc_options += [\"-x\"]\nend\n"
+        }
+      }
+    },
+    {
+      "id": "assignment_methods",
+      "feature": "core",
+      "template": "config.a = 1\nconfig.b = 2\nother.a = 3\n",
+      "destination": "config.a = 5\nother.b = 6\n",
+      "expected": {
+        "destination_add": {
+          "output": "config.a = 5\nconfig.b = 2\nother.a = 3\nother.b = 6\n"
+        },
+        "destination_add_requires": {
+          "output": "config.a = 5\nconfig.b = 2\nother.a = 3\nother.b = 6\n"
+        },
+        "destination_only": {
+          "output": "config.a = 5\nother.b = 6\n"
+        },
+        "template_add": {
+          "output": "config.a = 1\nconfig.b = 2\nother.a = 3\nother.b = 6\n"
+        },
+        "template_only": {
+          "output": "config.a = 1\nother.b = 6\n"
+        },
+        "template_exact": {
+          "output": "config.a = 1\nconfig.b = 2\nother.a = 3\n"
+        },
+        "destination_tail": {
+          "output": "config.a = 5\nother.b = 6\n\nconfig.b = 2\n\nother.a = 3\n"
+        }
+      }
+    },
+    {
+      "id": "unicode",
+      "feature": "core",
+      "template": "# Grüße.\na \"ä\"\nb \"日本\"\n",
+      "destination": "a \"ä\"\nc \"ü\" # naïve\n",
+      "expected": {
+        "destination_add": {
+          "output": "a \"ä\"\nb \"日本\"\nc \"ü\" # naïve\n"
+        },
+        "destination_add_requires": {
+          "output": "a \"ä\"\nb \"日本\"\nc \"ü\" # naïve\n"
+        },
+        "destination_only": {
+          "output": "a \"ä\"\nc \"ü\" # naïve\n"
+        },
+        "template_add": {
+          "output": "# Grüße.\na \"ä\"\nb \"日本\"\nc \"ü\" # naïve\n"
+        },
+        "template_only": {
+          "output": "# Grüße.\na \"ä\"\nc \"ü\" # naïve\n"
+        },
+        "template_exact": {
+          "output": "# Grüße.\na \"ä\"\nb \"日本\"\n# naïve\n"
+        },
+        "destination_tail": {
+          "output": "a \"ä\"\nc \"ü\" # naïve\n\nb \"日本\"\n"
+        }
+      }
+    },
+    {
+      "id": "crlf_free_tabs",
+      "feature": "core",
+      "template": "class A\n\tdef a = 1\n\tdef b = 2\nend\n",
+      "destination": "class A\n\tdef a = 2\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n\tdef a = 2\n\tdef b = 2\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n\tdef a = 2\n\tdef b = 2\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n\tdef a = 2\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n\tdef a = 1\n\tdef b = 2\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n\tdef a = 1\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n\tdef a = 1\n\tdef b = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n\tdef a = 2\n\tdef b = 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "multiple_leading_groups",
+      "feature": "core",
+      "template": "# one\n\n# two\na 1\nb 2\n",
+      "destination": "# mine\n\n# two\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# mine\n\n# two\na 1\nb 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# mine\n\n# two\na 1\nb 2\n"
+        },
+        "destination_only": {
+          "output": "# mine\n\n# two\na 1\n"
+        },
+        "template_add": {
+          "output": "# one\n\n# two\na 1\nb 2\n"
+        },
+        "template_only": {
+          "output": "# one\n\n# two\na 1\n"
+        },
+        "template_exact": {
+          "output": "# one\n\n# two\na 1\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "# mine\n\n# two\na 1\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "shared_floating_comment",
+      "feature": "core",
+      "template": "a 1\n\n# Shared floating.\n\nb 2\nc 3\n",
+      "destination": "a 1\n# Shared floating.\n\nb 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n# Shared floating.\n\nb 2\nc 3\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n# Shared floating.\n\nb 2\nc 3\n"
+        },
+        "destination_only": {
+          "output": "a 1\n# Shared floating.\n\nb 2\n"
+        },
+        "template_add": {
+          "output": "a 1\n# Shared floating.\n\nb 2\nc 3\n"
+        },
+        "template_only": {
+          "output": "a 1\n# Shared floating.\n\nb 2\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# Shared floating.\n\nb 2\nc 3\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n# Shared floating.\n\nb 2\n\nc 3\n"
+        }
+      }
+    },
+    {
+      "id": "duplicated_comment_block",
+      "feature": "core",
+      "template": "# Block.\na 1\n",
+      "destination": "# Block.\n# Block.\na 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# Block.\na 1\n"
+        },
+        "destination_add_requires": {
+          "output": "# Block.\na 1\n"
+        },
+        "destination_only": {
+          "output": "# Block.\na 1\n"
+        },
+        "template_add": {
+          "output": "# Block.\na 1\n"
+        },
+        "template_only": {
+          "output": "# Block.\na 1\n"
+        },
+        "template_exact": {
+          "output": "# Block.\na 1\n"
+        },
+        "destination_tail": {
+          "output": "# Block.\na 1\n"
+        }
+      }
+    },
+    {
+      "id": "empty_destination_statement",
+      "feature": "core",
+      "template": "x = 1\n",
+      "destination": "y = 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "x = 1\ny = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "x = 1\ny = 1\n"
+        },
+        "destination_only": {
+          "output": "y = 1\n"
+        },
+        "template_add": {
+          "output": "x = 1\ny = 1\n"
+        },
+        "template_only": {
+          "output": "y = 1\n"
+        },
+        "template_exact": {
+          "output": "x = 1\n"
+        },
+        "destination_tail": {
+          "output": "y = 1\n\nx = 1\n"
+        }
+      }
+    },
+    {
+      "id": "wrapped_calls",
+      "feature": "core",
+      "template": "foo(\n  1,\n  2\n)\nbar 1\n",
+      "destination": "foo(\n  1,\n  3\n)\n",
+      "expected": {
+        "destination_add": {
+          "output": "foo(\n  1,\n  3\n)\nbar 1\n"
+        },
+        "destination_add_requires": {
+          "output": "foo(\n  1,\n  3\n)\nbar 1\n"
+        },
+        "destination_only": {
+          "output": "foo(\n  1,\n  3\n)\n"
+        },
+        "template_add": {
+          "output": "foo(\n  1,\n  2\n)\nbar 1\n"
+        },
+        "template_only": {
+          "output": "foo(\n  1,\n  2\n)\n"
+        },
+        "template_exact": {
+          "output": "foo(\n  1,\n  2\n)\nbar 1\n"
+        },
+        "destination_tail": {
+          "output": "foo(\n  1,\n  3\n)\n\nbar 1\n"
+        }
+      }
+    },
+    {
+      "id": "chained_calls",
+      "feature": "core",
+      "template": "a.b.c(1)\na.b.d(1)\n",
+      "destination": "a.b.c(1)\nx.y.d(1)\n",
+      "expected": {
+        "destination_add": {
+          "output": "a.b.c(1)\nx.y.d(1)\n"
+        },
+        "destination_add_requires": {
+          "output": "a.b.c(1)\nx.y.d(1)\n"
+        },
+        "destination_only": {
+          "output": "a.b.c(1)\nx.y.d(1)\n"
+        },
+        "template_add": {
+          "output": "a.b.c(1)\na.b.d(1)\n"
+        },
+        "template_only": {
+          "output": "a.b.c(1)\na.b.d(1)\n"
+        },
+        "template_exact": {
+          "output": "a.b.c(1)\na.b.d(1)\n"
+        },
+        "destination_tail": {
+          "output": "a.b.c(1)\nx.y.d(1)\n"
+        }
+      }
+    },
+    {
+      "id": "aliases",
+      "feature": "core",
+      "template": "class A\n  def a = 1\n  alias b a\n  undef c\nend\n",
+      "destination": "class A\n  def a = 1\n  alias z a\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  def a = 1\n  alias z a\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  def a = 1\n  alias b a\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\n  alias b a\n  undef c\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\n  alias z a\n  undef c\nend\n"
+        }
+      }
+    },
+    {
+      "id": "lambda_block",
+      "feature": "core",
+      "template": "run lambda { |x| x }\ntask(:a) do\n  b 1\nend\n",
+      "destination": "run lambda { |x| y }\ntask(:a) do\n  c 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "run lambda { |x| x }\nrun lambda { |x| y }\ntask(:a) do\n  b 1\n  c 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "run lambda { |x| x }\nrun lambda { |x| y }\ntask(:a) do\n  b 1\n  c 1\nend\n"
+        },
+        "destination_only": {
+          "output": "run lambda { |x| y }\ntask(:a) do\n  c 1\nend\n"
+        },
+        "template_add": {
+          "output": "run lambda { |x| x }\nrun lambda { |x| y }\ntask(:a) do\n  b 1\n  c 1\nend\n"
+        },
+        "template_only": {
+          "output": "run lambda { |x| y }\ntask(:a) do\n  c 1\nend\n"
+        },
+        "template_exact": {
+          "output": "run lambda { |x| x }\ntask(:a) do\n  b 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "run lambda { |x| y }\ntask(:a) do\n  b 1\n  c 1\nend\n\nrun lambda { |x| x }\n"
+        }
+      }
+    },
+    {
+      "id": "data_struct",
+      "feature": "core",
+      "template": "A = Struct.new(:a) do\n  def x = 1\n  def y = 2\nend\n",
+      "destination": "A = Struct.new(:a) do\n  def x = 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\nend\n"
+        },
+        "template_add": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\n  def y = 2\nend\n"
+        },
+        "template_only": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\n  def y = 2\nend\n"
+        },
+        "template_exact": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\n  def y = 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "A = Struct.new(:a) do\n  def x = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "removed_node_comments",
+      "feature": "core",
+      "template": "a 1\nc 3\n",
+      "destination": "a 1\n# About b.\nb 2 # inline b\nc 3\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        },
+        "destination_only": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        },
+        "template_add": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        },
+        "template_only": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# About b.\n# inline b\nc 3\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n# About b.\nb 2 # inline b\nc 3\n"
+        }
+      }
+    },
+    {
+      "id": "super_calls",
+      "feature": "core",
+      "template": "super\nsuper(1)\nyield 1\n",
+      "destination": "super\nsuper(2)\n",
+      "expected": {
+        "destination_add": {
+          "error": "template_parse_error"
+        },
+        "destination_add_requires": {
+          "error": "template_parse_error"
+        },
+        "destination_only": {
+          "error": "template_parse_error"
+        },
+        "template_add": {
+          "error": "template_parse_error"
+        },
+        "template_only": {
+          "error": "template_parse_error"
+        },
+        "template_exact": {
+          "error": "template_parse_error"
+        },
+        "destination_tail": {
+          "error": "template_parse_error"
+        }
+      }
+    },
+    {
+      "id": "gemfile_dsl",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "source \"https://gem.coop\"\ngemspec\neval_gemfile \"style.gemfile\" if ENV[\"STYLE\"]\ngem \"rake\"\ngroup :test do\n  gem \"rspec\"\n  gem \"simplecov\"\nend\n",
+      "destination": "source \"https://rubygems.org\"\ngem \"mine\"\neval_gemfile \"style.gemfile\"\ngroup :test do\n  gem \"rspec\", \"~> 3\"\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "source \"https://rubygems.org\"\ngemspec\ngem \"mine\"\neval_gemfile \"style.gemfile\"\ngem \"rake\"\ngroup :test do\n  gem \"rspec\", \"~> 3\"\n  gem \"simplecov\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "source \"https://rubygems.org\"\ngemspec\ngem \"mine\"\neval_gemfile \"style.gemfile\"\ngem \"rake\"\ngroup :test do\n  gem \"rspec\", \"~> 3\"\n  gem \"simplecov\"\nend\n"
+        },
+        "destination_only": {
+          "output": "source \"https://rubygems.org\"\ngem \"mine\"\neval_gemfile \"style.gemfile\"\ngroup :test do\n  gem \"rspec\", \"~> 3\"\nend\n"
+        },
+        "template_add": {
+          "output": "source \"https://gem.coop\"\ngemspec\ngem \"mine\"\neval_gemfile \"style.gemfile\" if ENV[\"STYLE\"]\ngem \"rake\"\ngroup :test do\n  gem \"rspec\"\n  gem \"simplecov\"\nend\n"
+        },
+        "template_only": {
+          "output": "source \"https://gem.coop\"\ngem \"mine\"\neval_gemfile \"style.gemfile\" if ENV[\"STYLE\"]\ngroup :test do\n  gem \"rspec\"\nend\n"
+        },
+        "template_exact": {
+          "output": "source \"https://gem.coop\"\ngemspec\neval_gemfile \"style.gemfile\" if ENV[\"STYLE\"]\ngem \"rake\"\ngroup :test do\n  gem \"rspec\"\n  gem \"simplecov\"\nend\n"
+        },
+        "destination_tail": {
+          "output": "source \"https://rubygems.org\"\ngem \"mine\"\neval_gemfile \"style.gemfile\"\ngroup :test do\n  gem \"rspec\", \"~> 3\"\n  gem \"simplecov\"\nend\n\ngemspec\n\ngem \"rake\"\n"
+        }
+      }
+    },
+    {
+      "id": "rakefile_dsl",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "desc \"One\"\ntask :one do\n  puts 1\nend\n\ndesc \"Two\"\ntask two: :one do\n  puts 2\nend\n",
+      "destination": "desc(\"One\")\ntask :one do\n  puts :mine\nend\n\n# Mine.\ntask :mine do\n  puts :x\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "desc(\"One\")\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask two: :one do\n  puts 2\nend\n# Mine.\ntask :mine do\n  puts :x\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "desc(\"One\")\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask two: :one do\n  puts 2\nend\n# Mine.\ntask :mine do\n  puts :x\nend\n"
+        },
+        "destination_only": {
+          "output": "desc(\"One\")\ntask :one do\n  puts :mine\nend\n\n# Mine.\ntask :mine do\n  puts :x\nend\n"
+        },
+        "template_add": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\n  puts :mine\nend\n\ndesc \"Two\"\ntask two: :one do\n  puts 2\nend\n# Mine.\ntask :mine do\n  puts :x\nend\n"
+        },
+        "template_only": {
+          "output": "desc \"One\"\ntask :one do\n  puts :mine\nend\n\n# Mine.\ntask :mine do\n  puts :x\nend\n"
+        },
+        "template_exact": {
+          "output": "desc \"One\"\ntask :one do\n  puts 1\nend\n\ndesc \"Two\"\ntask two: :one do\n  puts 2\nend\n# Mine.\n"
+        },
+        "destination_tail": {
+          "output": "desc(\"One\")\ntask :one do\n  puts 1\n  puts :mine\nend\n\n# Mine.\ntask :mine do\n  puts :x\nend\n\ndesc \"Two\"\n\ntask two: :one do\n  puts 2\nend\n"
+        }
+      }
+    },
+    {
+      "id": "template_syntax_error",
+      "feature": "core",
+      "template": "class A\n  def\n",
+      "destination": "class A\nend\n",
+      "expected": {
+        "destination_add": {
+          "error": "template_parse_error"
+        },
+        "destination_add_requires": {
+          "error": "template_parse_error"
+        },
+        "destination_only": {
+          "error": "template_parse_error"
+        },
+        "template_add": {
+          "error": "template_parse_error"
+        },
+        "template_only": {
+          "error": "template_parse_error"
+        },
+        "template_exact": {
+          "error": "template_parse_error"
+        },
+        "destination_tail": {
+          "error": "template_parse_error"
+        }
+      }
+    },
+    {
+      "id": "destination_syntax_error",
+      "feature": "core",
+      "template": "class A\nend\n",
+      "destination": "class A\n  def (\n",
+      "expected": {
+        "destination_add": {
+          "error": "destination_parse_error"
+        },
+        "destination_add_requires": {
+          "error": "destination_parse_error"
+        },
+        "destination_only": {
+          "error": "destination_parse_error"
+        },
+        "template_add": {
+          "error": "destination_parse_error"
+        },
+        "template_only": {
+          "error": "destination_parse_error"
+        },
+        "template_exact": {
+          "error": "destination_parse_error"
+        },
+        "destination_tail": {
+          "error": "destination_parse_error"
+        }
+      }
+    },
+    {
+      "id": "begin_rescue",
+      "feature": "begin",
+      "template": "begin\n  require \"a\"\nrescue LoadError\n  warn \"no a\"\nend\n",
+      "destination": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError => e\n  warn e.message\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError => e\n  warn e.message\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError => e\n  warn e.message\nend\n"
+        },
+        "destination_only": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError => e\n  warn e.message\nend\n"
+        },
+        "template_add": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError\n  warn \"no a\"\nend\n"
+        },
+        "template_only": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError\n  warn \"no a\"\nend\n"
+        },
+        "template_exact": {
+          "output": "begin\n  require \"a\"\nrescue LoadError\n  warn \"no a\"\nend\n"
+        },
+        "destination_tail": {
+          "output": "begin\n  require \"a\"\n  require \"z\"\nrescue LoadError => e\n  warn e.message\nend\n"
+        }
+      }
+    },
+    {
+      "id": "begin_clauses",
+      "feature": "begin",
+      "template": "begin\n  a 1\nrescue ArgumentError\n  b 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  e 1\nend\n",
+      "destination": "begin\n  a 1\n  aa 1\nrescue TypeError\n  bb 1\nensure\n  ee 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  a 1\n  aa 1\nrescue TypeError\n  bb 1\nrescue ArgumentError\n  b 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  ee 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  a 1\n  aa 1\nrescue TypeError\n  bb 1\nrescue ArgumentError\n  b 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  ee 1\nend\n"
+        },
+        "destination_only": {
+          "output": "begin\n  a 1\n  aa 1\nrescue TypeError\n  bb 1\nrescue ArgumentError\n  b 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  ee 1\nend\n"
+        },
+        "template_add": {
+          "output": "begin\n  a 1\n  aa 1\nrescue ArgumentError\n  b 1\nrescue TypeError\n  bb 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  e 1\nend\n"
+        },
+        "template_only": {
+          "output": "begin\n  a 1\n  aa 1\nrescue ArgumentError\n  b 1\nrescue TypeError\n  bb 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  e 1\nend\n"
+        },
+        "template_exact": {
+          "output": "begin\n  a 1\nrescue ArgumentError\n  b 1\nrescue TypeError\n  bb 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  e 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "begin\n  a 1\n  aa 1\nrescue TypeError\n  bb 1\nrescue ArgumentError\n  b 1\nrescue StandardError\n  c 1\nelse\n  d 1\nensure\n  ee 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "begin_plain",
+      "feature": "begin",
+      "template": "begin\n  a 1\n  b 2\nend\n",
+      "destination": "begin\n  a 1\n  c 3\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  a 1\n  b 2\n  c 3\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  a 1\n  b 2\n  c 3\nend\n"
+        },
+        "destination_only": {
+          "output": "begin\n  a 1\n  c 3\nend\n"
+        },
+        "template_add": {
+          "output": "begin\n  a 1\n  b 2\n  c 3\nend\n"
+        },
+        "template_only": {
+          "output": "begin\n  a 1\n  c 3\nend\n"
+        },
+        "template_exact": {
+          "output": "begin\n  a 1\n  b 2\nend\n"
+        },
+        "destination_tail": {
+          "output": "begin\n  a 1\n  b 2\n  c 3\nend\n"
+        }
+      }
+    },
+    {
+      "id": "begin_one_side",
+      "feature": "begin",
+      "template": "begin\n  a 1\nend\nx 1\n",
+      "destination": "x 1\nbegin\n  zz 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  a 1\nend\nx 1\nbegin\n  zz 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  a 1\nend\nx 1\nbegin\n  zz 1\nend\n"
+        },
+        "destination_only": {
+          "output": "x 1\nbegin\n  zz 1\nend\n"
+        },
+        "template_add": {
+          "output": "begin\n  a 1\nend\nx 1\nbegin\n  zz 1\nend\n"
+        },
+        "template_only": {
+          "output": "x 1\nbegin\n  zz 1\nend\n"
+        },
+        "template_exact": {
+          "output": "begin\n  a 1\nend\nx 1\n"
+        },
+        "destination_tail": {
+          "output": "x 1\nbegin\n  zz 1\nend\n\nbegin\n  a 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "begin_in_method",
+      "feature": "core",
+      "template": "def a\n  1\nrescue StandardError\n  2\nend\ndef b = 1\n",
+      "destination": "def a\n  3\nrescue StandardError\n  4\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "def a\n  3\nrescue StandardError\n  4\nend\ndef b = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "def a\n  3\nrescue StandardError\n  4\nend\ndef b = 1\n"
+        },
+        "destination_only": {
+          "output": "def a\n  3\nrescue StandardError\n  4\nend\n"
+        },
+        "template_add": {
+          "output": "def a\n  1\nrescue StandardError\n  2\nend\ndef b = 1\n"
+        },
+        "template_only": {
+          "output": "def a\n  1\nrescue StandardError\n  2\nend\n"
+        },
+        "template_exact": {
+          "output": "def a\n  1\nrescue StandardError\n  2\nend\ndef b = 1\n"
+        },
+        "destination_tail": {
+          "output": "def a\n  3\nrescue StandardError\n  4\nend\n\ndef b = 1\n"
+        }
+      }
+    },
+    {
+      "id": "freeze_block",
+      "feature": "directives",
+      "template": "# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\ngem \"b\"\n",
+      "destination": "# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\n# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "destination_add_requires": {
+          "output": "# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\n# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "destination_only": {
+          "output": "# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "template_add": {
+          "output": "# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\n# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "template_only": {
+          "output": "# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "template_exact": {
+          "output": "# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\ngem \"b\"\n"
+        },
+        "destination_tail": {
+          "output": "# prism-merge:freeze\ngem \"mine\"\n# prism-merge:unfreeze\ngem \"b\"\n\n# prism-merge:freeze\ngem \"a\"\n# prism-merge:unfreeze\n"
+        }
+      }
+    },
+    {
+      "id": "freeze_destination_only",
+      "feature": "directives",
+      "template": "gem \"a\", \"1\"\ngem \"b\"\n",
+      "destination": "# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n",
+      "expected": {
+        "destination_add": {
+          "output": "gem \"a\", \"1\"\ngem \"b\"\n# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n"
+        },
+        "destination_add_requires": {
+          "output": "gem \"a\", \"1\"\ngem \"b\"\n# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n"
+        },
+        "destination_only": {
+          "output": "# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n"
+        },
+        "template_add": {
+          "output": "gem \"a\", \"1\"\ngem \"b\"\n# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n"
+        },
+        "template_only": {
+          "output": "# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n"
+        },
+        "template_exact": {
+          "output": "gem \"a\", \"1\"\ngem \"b\"\n"
+        },
+        "destination_tail": {
+          "output": "# prism-merge:freeze\ngem \"a\", \"9\"\n# prism-merge:unfreeze\n\ngem \"a\", \"1\"\n\ngem \"b\"\n"
+        }
+      }
+    },
+    {
+      "id": "freeze_nested",
+      "feature": "directives",
+      "template": "class A\n  def a = 1\n  def b = 1\nend\n",
+      "destination": "class A\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  def a = 1\n  def b = 1\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  def a = 1\n  def b = 1\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  def a = 1\n  def b = 1\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  def a = 1\n  def b = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  def a = 1\n  def b = 1\n  # prism-merge:freeze\n  def a = 9\n  # prism-merge:unfreeze\nend\n"
+        }
+      }
+    },
+    {
+      "id": "nocov_block",
+      "feature": "directives",
+      "template": "def a = 1\n# :nocov:\ndef b = 1\n# :nocov:\n",
+      "destination": "def a = 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "def a = 2\n# :nocov:\ndef b = 1\n# :nocov:\n"
+        },
+        "destination_add_requires": {
+          "output": "def a = 2\n# :nocov:\ndef b = 1\n# :nocov:\n"
+        },
+        "destination_only": {
+          "output": "def a = 2\n"
+        },
+        "template_add": {
+          "output": "def a = 1\n# :nocov:\ndef b = 1\n# :nocov:\n"
+        },
+        "template_only": {
+          "output": "def a = 1\n"
+        },
+        "template_exact": {
+          "output": "def a = 1\n# :nocov:\ndef b = 1\n# :nocov:\n"
+        },
+        "destination_tail": {
+          "output": "def a = 2\n\n# :nocov:\ndef b = 1\n# :nocov:\n"
+        }
+      }
+    },
+    {
+      "id": "simplecov_block",
+      "feature": "directives",
+      "template": "# simplecov:disable\ndef a = 1\n# simplecov:enable\ndef b = 1\n",
+      "destination": "def a = 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "def a = 2\ndef b = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "def a = 2\ndef b = 1\n"
+        },
+        "destination_only": {
+          "output": "def a = 2\n"
+        },
+        "template_add": {
+          "output": "# simplecov:disable\ndef a = 1\n# simplecov:enable\ndef b = 1\n"
+        },
+        "template_only": {
+          "output": "# simplecov:disable\ndef a = 1\n# simplecov:enable\n"
+        },
+        "template_exact": {
+          "output": "# simplecov:disable\ndef a = 1\n# simplecov:enable\ndef b = 1\n"
+        },
+        "destination_tail": {
+          "output": "def a = 2\n\ndef b = 1\n"
+        }
+      }
+    },
+    {
+      "id": "comments_only",
+      "feature": "comment_only",
+      "template": "# one\n\n# two\n# three\n",
+      "destination": "# one\n\n# mine\n",
+      "expected": {
+        "destination_add": {
+          "output": "# one\n# two\n# three\n\n# mine\n"
+        },
+        "destination_add_requires": {
+          "output": "# one\n# two\n# three\n\n# mine\n"
+        },
+        "destination_only": {
+          "output": "# one\n\n# mine\n"
+        },
+        "template_add": {
+          "output": "# one\n\n# two\n# three\n"
+        },
+        "template_only": {
+          "output": "# one\n"
+        },
+        "template_exact": {
+          "output": "# one\n\n# two\n# three\n"
+        },
+        "destination_tail": {
+          "output": "# one\n# two\n# three\n\n# mine\n"
+        }
+      }
+    },
+    {
+      "id": "comments_only_magic",
+      "feature": "comment_only",
+      "template": "# frozen_string_literal: true\n\n# one\n",
+      "destination": "# frozen_string_literal: false\n# mine\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: false\n\n# mine\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\n# one\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\n# one\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: false\n\n# one\n# mine\n"
+        }
+      }
+    },
+    {
+      "id": "comments_only_destination",
+      "feature": "comment_only",
+      "template": "# frozen_string_literal: true\n\na 1\nb 2\n",
+      "destination": "# frozen_string_literal: true\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\na 1\nb 2\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\na 1\n\nb 2\n"
+        }
+      }
+    },
+    {
+      "id": "comments_only_template",
+      "feature": "comment_only",
+      "template": "# one\n",
+      "destination": "a 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "# one\na 1\n"
+        },
+        "destination_add_requires": {
+          "output": "# one\na 1\n"
+        },
+        "destination_only": {
+          "output": "a 1\n"
+        },
+        "template_add": {
+          "output": "# one\na 1\n"
+        },
+        "template_only": {
+          "output": "a 1\n"
+        },
+        "template_exact": {
+          "output": "# one\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n\n# one\n"
+        }
+      }
+    },
+    {
+      "id": "empty_template",
+      "feature": "comment_only",
+      "template": "",
+      "destination": "a 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n"
+        },
+        "destination_only": {
+          "output": "a 1\n"
+        },
+        "template_add": {
+          "output": "a 1\n"
+        },
+        "template_only": {
+          "output": "a 1\n"
+        },
+        "template_exact": {
+          "output": "\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n"
+        }
+      }
+    },
+    {
+      "id": "empty_destination",
+      "feature": "comment_only",
+      "template": "a 1\n# x\n",
+      "destination": "",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n# x\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n# x\n"
+        },
+        "destination_only": {
+          "output": "\n"
+        },
+        "template_add": {
+          "output": "a 1\n# x\n"
+        },
+        "template_only": {
+          "output": "\n"
+        },
+        "template_exact": {
+          "output": "a 1\n# x\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n# x\n"
+        }
+      }
+    },
+    {
+      "id": "yard_example",
+      "feature": "yard",
+      "template": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\nend\n",
+      "destination": "class A\n  # Mine.\n  #\n  # @example\n  #   a(2)\n  def a(x) = x + 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(2)\n  def a(x) = x + 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(2)\n  def a(x) = x + 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(2)\n  def a(x) = x + 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(2)\n  def a(x) = x + 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "yard_example_same",
+      "feature": "core",
+      "template": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\n\n  def b = 1\nend\n",
+      "destination": "class A\n  # Mine.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x + 1\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x + 1\n\n  def b = 1\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x + 1\n\n  def b = 1\nend\n"
+        },
+        "destination_only": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x + 1\nend\n"
+        },
+        "template_add": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\n\n  def b = 1\nend\n"
+        },
+        "template_only": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\n\nend\n"
+        },
+        "template_exact": {
+          "output": "class A\n  # Adds.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x\n\n  def b = 1\nend\n"
+        },
+        "destination_tail": {
+          "output": "class A\n  # Mine.\n  #\n  # @example\n  #   a(1)\n  def a(x) = x + 1\n\n  def b = 1\nend\n"
+        }
+      }
+    },
+    {
+      "id": "yard_tags",
+      "feature": "core",
+      "template": "# Adds.\n# @param x [Integer]\n# @return [Integer]\ndef a(x) = x\n",
+      "destination": "# Mine.\n# @return [String]\ndef a(x) = x\n",
+      "expected": {
+        "destination_add": {
+          "output": "# Mine.\n# @return [String]\ndef a(x) = x\n"
+        },
+        "destination_add_requires": {
+          "output": "# Mine.\n# @return [String]\ndef a(x) = x\n"
+        },
+        "destination_only": {
+          "output": "# Mine.\n# @return [String]\ndef a(x) = x\n"
+        },
+        "template_add": {
+          "output": "# Adds.\n# @param x [Integer]\n# @return [Integer]\ndef a(x) = x\n"
+        },
+        "template_only": {
+          "output": "# Adds.\n# @param x [Integer]\n# @return [Integer]\ndef a(x) = x\n"
+        },
+        "template_exact": {
+          "output": "# Adds.\n# @param x [Integer]\n# @return [Integer]\ndef a(x) = x\n"
+        },
+        "destination_tail": {
+          "output": "# Mine.\n# @return [String]\ndef a(x) = x\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_1",
+      "feature": "core",
+      "template": "require \"foo\"\ngem \"bar\"\n",
+      "destination": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
+        },
+        "destination_only": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
+        },
+        "template_add": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
+        },
+        "template_only": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n"
+        },
+        "template_exact": {
+          "output": "require \"foo\"\n"
+        },
+        "destination_tail": {
+          "output": "require \"foo\"\nunless ENV[\"SKIP\"]\n  gem \"bar\"\nelse\n  gem \"baz\"\nend\n\ngem \"bar\"\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_2",
+      "feature": "directives",
+      "template": "A = 1\n",
+      "destination": "# prism-merge:freeze\nA = 2\n",
+      "expected": {
+        "destination_add": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "destination_add_requires": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "destination_only": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "template_add": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "template_only": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "template_exact": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        },
+        "destination_tail": {
+          "output": "# prism-merge:freeze\nA = 2\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_3",
+      "feature": "begin",
+      "signature_generator": "ruby_dsl",
+      "template": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n",
+      "destination": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        },
+        "destination_add_requires": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        },
+        "destination_only": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        },
+        "template_add": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        },
+        "template_only": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        },
+        "template_exact": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\n"
+        },
+        "destination_tail": {
+          "output": "begin\n  require \"stone_checksums\"\nrescue LoadError\n  puts :missing\nend\n# This file is auto-generated by alef — DO NOT EDIT.\n# alef:hash:123\n# To regenerate: alef generate\n# To verify freshness: alef verify\n\nrequire \"bundler\"\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_4",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n",
+      "destination": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def process(count)\n    Array.new(count) { @name }\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_5",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\nend\n",
+      "destination": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  attr_reader :name\n\n  def custom_method(options = {})\n    options.fetch(:default, @name)\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_6",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  def process(count)\n    count.times.map { @name }\n  end\nend\n",
+      "destination": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '2.0.0'\n\n  def initialize(name)\n    @name = name.to_s.strip\n  end\n\n  def process(count)\n    Array.new(count) { |i| \"#{i}: #{@name}\" }\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '2.0.0'\n\n  def initialize(name)\n    @name = name.to_s.strip\n  end\n\n  def process(count)\n    Array.new(count) { |i| \"#{i}: #{@name}\" }\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '2.0.0'\n\n  def initialize(name)\n    @name = name.to_s.strip\n  end\n\n  def process(count)\n    Array.new(count) { |i| \"#{i}: #{@name}\" }\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '2.0.0'\n\n  def initialize(name)\n    @name = name.to_s.strip\n  end\n\n  def process(count)\n    Array.new(count) { |i| \"#{i}: #{@name}\" }\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  def process(count)\n    count.times.map { @name }\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  def process(count)\n    count.times.map { @name }\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '1.0.0'\n\n  def initialize(name)\n    @name = name\n  end\n\n  def process(count)\n    count.times.map { @name }\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nclass MyClass\n  VERSION = '2.0.0'\n\n  def initialize(name)\n    @name = name.to_s.strip\n  end\n\n  def process(count)\n    Array.new(count) { |i| \"#{i}: #{@name}\" }\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_7",
+      "feature": "core",
+      "template": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "destination": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_8",
+      "feature": "core",
+      "template": "require 'kettle/test/rspec'\n# helper comment\n\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "destination": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "require 'kettle/test/rspec'\n# helper comment\nRSpec.configure do |config|\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_9",
+      "feature": "begin",
+      "template": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "destination": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_10",
+      "feature": "begin",
+      "template": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "destination": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\n# Config for development dependencies of this library\n# i.e., not configured by this library\n#\n# SimpleCov & related config (must run BEFORE any other requires)\n# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.\n#       The rescue LoadError handles that scenario.\nbegin\n  require 'kettle-soup-cover'\n  if Kettle::Soup::Cover::DO_COV\n    # Requiring simplecov loads the project-local `.simplecov`.\n    require 'simplecov'\n    require 'kettle/soup/cover/config'\n    SimpleCov.start\n  end\nrescue LoadError => e\n  # check the error message and re-raise when unexpected\n  raise e unless e.message.include?('kettle')\nend\n\n# External RSpec & related config\nrequire 'kettle/test/rspec'\n# `kettle/test/rspec` installs harness helpers documented in spec/README.md.\n\n# This library\nrequire 'kettle/family'\n\nRSpec.configure do |config|\n  config.before(:each, :prism) do\n    require 'prism'\n  rescue LoadError\n    skip 'Prism is unavailable on this Ruby engine'\n  end\n\n  # Enable flags like --only-failures and --next-failure\n  config.example_status_persistence_file_path = '.rspec_status'\n\n  # Disable RSpec exposing methods globally on `Module` and `main`\n  config.disable_monkey_patching!\n\n  config.expect_with :rspec do |c|\n    c.syntax = :expect\n  end\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_11",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\nend\n",
+      "destination": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nGem::Specification.new do |spec|\n  spec.name = 'mylib'\n  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')\n  # HTTP recording for deterministic specs\n  # In Ruby 3.5 (HEAD) the CGI library has been pared down.\n  # spec.add_development_dependency(\"vcr\", \">= 4\")\n  # spec.add_development_dependency(\"webmock\", \">= 3\")\n\n  # Ex-std-libs used in testing\n  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_12",
+      "feature": "comment_only",
+      "template": "require \"bundler/gem_tasks\"\n\ntask :default do\n  puts \"Default task complete.\"\nend\n",
+      "destination": "# frozen_string_literal: true\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts \"Default task complete.\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nrequire \"bundler/gem_tasks\"\n\ntask :default do\n  puts \"Default task complete.\"\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts \"Default task complete.\"\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_exact": {
+          "output": "\ntask :default do\n  puts \"Default task complete.\"\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts \"Default task complete.\"\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_13",
+      "feature": "comment_only",
+      "template": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n",
+      "destination": "# frozen_string_literal: true\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_14",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n",
+      "destination": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nrequire 'bundler/gem_tasks'\n\ntask :default do\n  puts 'Default task complete.'\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_15",
+      "feature": "core",
+      "template": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n",
+      "destination": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\n# this library\nrequire \"kettle-dev\"\n# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing\n# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing\n# Dog food autoload setup and ensure InputAdapter constant is available for stubbing\n\nRSpec.configure do |config|\n  config.disable_monkey_patching!\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_16",
+      "feature": "core",
+      "template": "STABLE = true\nTHEIRS = 2\n",
+      "destination": "STABLE = true\nOURS = 1\n",
+      "expected": {
+        "destination_add": {
+          "output": "STABLE = true\nTHEIRS = 2\nOURS = 1\n"
+        },
+        "destination_add_requires": {
+          "output": "STABLE = true\nTHEIRS = 2\nOURS = 1\n"
+        },
+        "destination_only": {
+          "output": "STABLE = true\nOURS = 1\n"
+        },
+        "template_add": {
+          "output": "STABLE = true\nTHEIRS = 2\nOURS = 1\n"
+        },
+        "template_only": {
+          "output": "STABLE = true\nOURS = 1\n"
+        },
+        "template_exact": {
+          "output": "STABLE = true\nTHEIRS = 2\n"
+        },
+        "destination_tail": {
+          "output": "STABLE = true\nOURS = 1\n\nTHEIRS = 2\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_17",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "source \"https://gem.coop\"\ngemspec\neval_gemfile \"gemfiles/modular/style.gemfile\" if ENV.fetch(\"K_JEM_STYLE\", \"false\").casecmp(\"true\").zero?\ngem \"rake\"\n",
+      "destination": "source \"https://rubygems.org\"\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\"\n",
+      "expected": {
+        "destination_add": {
+          "output": "source \"https://rubygems.org\"\ngemspec\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\"\ngem \"rake\"\n"
+        },
+        "destination_add_requires": {
+          "output": "source \"https://rubygems.org\"\ngemspec\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\"\ngem \"rake\"\n"
+        },
+        "destination_only": {
+          "output": "source \"https://rubygems.org\"\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\"\n"
+        },
+        "template_add": {
+          "output": "source \"https://gem.coop\"\ngemspec\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\" if ENV.fetch(\"K_JEM_STYLE\", \"false\").casecmp(\"true\").zero?\ngem \"rake\"\n"
+        },
+        "template_only": {
+          "output": "source \"https://gem.coop\"\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\" if ENV.fetch(\"K_JEM_STYLE\", \"false\").casecmp(\"true\").zero?\n"
+        },
+        "template_exact": {
+          "output": "source \"https://gem.coop\"\ngemspec\neval_gemfile \"gemfiles/modular/style.gemfile\" if ENV.fetch(\"K_JEM_STYLE\", \"false\").casecmp(\"true\").zero?\ngem \"rake\"\n"
+        },
+        "destination_tail": {
+          "output": "source \"https://rubygems.org\"\ngem \"rspec\"\neval_gemfile \"gemfiles/modular/style.gemfile\"\n\ngemspec\n\ngem \"rake\"\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_18",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n",
+      "destination": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :destination\nend\n\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "destination_only": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :destination\nend\n\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_add": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_only": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :destination\nend\n\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_exact": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\n"
+        },
+        "destination_tail": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n\ndesc \"Generate YARD documentation\"\n\ntask :yard do\n  puts :yard\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_19",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n",
+      "destination": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "destination_only": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_add": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_only": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        },
+        "template_exact": {
+          "output": "desc \"Default tasks aggregator\"\ntask :default do\n  puts :template\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\n"
+        },
+        "destination_tail": {
+          "output": "desc(\"Default tasks aggregator\")\ntask :default do\n  puts :template\n  puts :destination\nend\n\ndesc \"Generate YARD documentation\"\ntask :yard do\n  puts :yard\nend\n# Alef-generated content\ntask :alef do\n  puts :alef\nend\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_20",
+      "feature": "core",
+      "signature_generator": "ruby_dsl",
+      "template": "# frozen_string_literal: true\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\nrequire \"kettle/test/rspec\"\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\nend\n",
+      "destination": "# frozen_string_literal: true\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.include_context \"with mocked git adapter\"\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "# frozen_string_literal: true\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\n  config.include_context \"with mocked git adapter\"\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "# frozen_string_literal: true\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\nrequire \"kettle/test/rspec\"\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\n  config.include_context \"with mocked git adapter\"\nend\n"
+        },
+        "destination_only": {
+          "output": "# frozen_string_literal: true\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.include_context \"with mocked git adapter\"\nend\n"
+        },
+        "template_add": {
+          "output": "# frozen_string_literal: true\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\n  config.include_context \"with mocked git adapter\"\nend\n"
+        },
+        "template_only": {
+          "output": "# frozen_string_literal: true\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.include_context \"with mocked git adapter\"\nend\n"
+        },
+        "template_exact": {
+          "output": "# frozen_string_literal: true\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\nend\n"
+        },
+        "destination_tail": {
+          "output": "# frozen_string_literal: true\n\nrequire \"example/custom\"\n\nRSpec.configure do |config|\n  config.example_status_persistence_file_path = \".rspec_status\"\n  config.include_context \"with mocked git adapter\"\nend\n\nbegin\n  require \"kettle-soup-cover\"\n  require \"simplecov\"\nrescue LoadError\nend\n\n"
+        }
+      }
+    },
+    {
+      "id": "gem_spec_21",
+      "feature": "core",
+      "template": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\n  def wave\n    :wave\n  end\nend\n",
+      "destination": "class Greeter\n  def greet(name)\n    name.upcase\n  end\nend\n",
+      "expected": {
+        "destination_add": {
+          "output": "class Greeter\n  def greet(name)\n    name.upcase\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        },
+        "destination_add_requires": {
+          "output": "class Greeter\n  def greet(name)\n    name.upcase\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        },
+        "destination_only": {
+          "output": "class Greeter\n  def greet(name)\n    name.upcase\n  end\nend\n"
+        },
+        "template_add": {
+          "output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        },
+        "template_only": {
+          "output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\nend\n"
+        },
+        "template_exact": {
+          "output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        },
+        "destination_tail": {
+          "output": "class Greeter\n  def greet(name)\n    name.upcase\n  end\n\n  def wave\n    :wave\n  end\nend\n"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1447 @@
+=== add_method core
+class A
+  def a
+    1
+  end
+
+  def b
+    2
+  end
+end
+---
+class A
+  def a
+    10
+  end
+end
+=== keep_destination_method core
+class A
+  def a = 1
+end
+---
+class A
+  def a = 1
+
+  # Mine.
+  def z = 26
+end
+=== private_method core
+class A
+  def a = 1
+
+  private
+
+  def b = 2
+end
+---
+class A
+  def a = 1
+end
+=== constant core
+class A
+  X = 1
+  Y = 2
+end
+---
+class A
+  X = 5
+end
+=== attr_reader core
+class A
+  attr_reader :a
+  attr_reader :b
+end
+---
+class A
+  attr_reader :a
+end
+=== include_module core
+class A
+  include B
+  include C
+  def a = 1
+end
+---
+class A
+  include B
+  def a = 1
+end
+=== require_added core
+require "a"
+require "b"
+
+A.run
+---
+require "a"
+
+A.run
+=== require_relative_added core
+require_relative "a"
+require_relative "b"
+x = 1
+---
+require_relative "a"
+x = 1
+=== gemfile_plain core
+source "https://rubygems.org"
+
+gemspec
+
+gem "rake"
+gem "rspec", "~> 3"
+---
+source "https://gem.coop"
+
+gemspec
+
+gem "rake", "~> 13"
+gem "mine"
+=== rake_tasks core
+desc "One"
+task :one do
+  puts 1
+end
+
+desc "Two"
+task :two do
+  puts 2
+end
+---
+desc "One"
+task :one do
+  puts :mine
+end
+=== rspec_example core
+RSpec.describe A do
+  it "a" do
+    expect(1).to eq(1)
+  end
+
+  it "b" do
+    expect(2).to eq(2)
+  end
+end
+---
+RSpec.describe A do
+  it "a" do
+    expect(1).to eq(1)
+  end
+end
+=== nested_modules core
+module A
+  module B
+    class C
+      def x = 1
+      def y = 2
+    end
+  end
+end
+---
+module A
+  module B
+    class C
+      def x = 9
+    end
+
+    class D
+    end
+  end
+end
+=== singleton_class core
+class A
+  class << self
+    def a = 1
+    def b = 2
+  end
+end
+---
+class A
+  class << self
+    def a = 1
+  end
+end
+=== method_in_if core
+if RUBY_VERSION > "3"
+  def a = 1
+  def b = 2
+end
+---
+if RUBY_VERSION > "3"
+  def a = 1
+end
+=== reopened_class core
+class A
+  def a = 1
+end
+
+class A
+  def b = 2
+end
+---
+class A
+  def a = 1
+end
+=== duplicate_calls core
+gem "a"
+gem "a"
+gem "b"
+---
+gem "a"
+gem "b"
+gem "b"
+=== leading_comments core
+# About one.
+one 1
+
+# About two.
+two 2
+
+# About three.
+three 3
+---
+# My one.
+one 1
+
+two 2
+
+# Mine only.
+four 4
+=== comment_only_in_template core
+# Template comment.
+x = 1
+y = 2
+---
+x = 3
+y = 4
+=== inline_comments core
+x = 1 # template x
+y = 2
+z = 3
+---
+x = 3
+y = 4   # dest y
+z = 5 # dest z
+=== trailing_comments core
+x = 1
+# after x
+
+y = 2
+# end of file
+---
+x = 1
+
+y = 3
+# mine at end
+=== blank_runs core
+a 1
+
+
+b 2
+
+
+
+c 3
+---
+a 1
+b 9
+
+
+c 3
+
+d 4
+=== no_final_newline core
+a 1
+b 2
+---
+a 1
+c 3
+=== magic_comments core
+# frozen_string_literal: true
+
+require "a"
+a 1
+---
+require "a"
+b 2
+=== magic_comment_conflict core
+# frozen_string_literal: true
+# encoding: utf-8
+
+a 1
+---
+# frozen_string_literal: false
+
+# About a.
+a 1
+=== magic_in_destination_only core
+a 1
+b 2
+---
+# frozen_string_literal: true
+
+a 1
+=== shebang core
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs a.
+a 1
+b 2
+---
+#!/usr/bin/env ruby
+
+# Mine.
+a 1
+=== preamble_comment core
+# Copyright.
+
+# About A.
+class A
+  def a = 1
+end
+---
+# My copyright.
+
+# My A.
+class A
+  def b = 2
+end
+=== similar_method core
+def old_name
+  alpha_value = compute_alpha
+  beta_value = compute_beta
+  alpha_value + beta_value
+end
+---
+def new_name
+  alpha_value = compute_alpha
+  beta_value = compute_beta
+  alpha_value + beta_value
+end
+=== signature_change core
+class A
+  def a(x)
+    x + 1
+  end
+end
+---
+class A
+  def a(x, y)
+    x + y
+  end
+end
+=== parameters core
+class A
+  def a(x, y = 1, *z, k:, l: 2, **o, &b) = 1
+  def f(...) = g(...)
+  def r(*, **, &) = 1
+end
+---
+class A
+  def a(x, y = 9, *z, k:, l: 8, **o, &b) = 2
+  def f(...) = h(...)
+  def r(*, **, &) = 2
+end
+=== moved_into_conditional core
+eval_gemfile "style.gemfile"
+gem "a"
+---
+gem "a"
+if ENV["CI"]
+  eval_gemfile "style.gemfile"
+end
+=== reordered core
+a 1
+b 2
+c 3
+d 4
+---
+c 3
+a 1
+=== inserted_between core
+a 1
+
+# About b.
+b 2
+
+c 3
+---
+a 1
+
+c 3
+=== assignments core
+@a = 1
+@@b = 2
+$c = 3
+d = 4
+E::F = 5
+g, @h = 1, 2
+---
+@a = 10
+@@b = 20
+$c = 30
+d = 40
+E::F = 50
+g, @h = 3, 4
+=== conditionals core
+puts 1 if a
+puts 2 unless b
+if c
+  1
+else
+  2
+end
+---
+puts 10 if a
+puts 20 unless b
+if c
+  3
+end
+=== case_statements core
+case x
+when 1 then a
+end
+case y
+in Integer then b
+end
+---
+case x
+when 2 then c
+end
+case y
+in String then d
+end
+=== loops core
+while a
+  b
+end
+until c
+  d
+end
+for i in e
+  f
+end
+---
+while a
+  g
+end
+until c
+  h
+end
+for i in e
+  j
+end
+=== lambdas core
+->(x) { x }
+(1 + 2)
+---
+->(x) { y }
+(1 + 2)
+z
+=== operator_writes core
+a.b += [1]
+a.c ||= 2
+d ||= 3
+---
+a.b += [2]
+a.c ||= 4
+d ||= 5
+=== literals core
+%w[a b]
+"text"
+---
+%w[c]
+"text"
+=== heredoc core
+class A
+  X = <<~TEXT
+    one
+  TEXT
+
+  def a = 1
+end
+---
+class A
+  X = <<~TEXT
+    two
+  TEXT
+end
+=== heredoc_call core
+a <<~ONE, 1
+  one
+ONE
+b 2
+---
+a <<~ONE, 1
+  mine
+ONE
+=== heredoc_method core
+def a
+  puts <<~T
+    one
+  T
+end
+def b = 1
+---
+def a
+  puts <<~T
+    two
+  T
+end
+=== same_line core
+a 1; b 2
+c 3
+---
+a 1; b 3
+=== one_line_block core
+foo { a 1 }
+bar { b 1 }
+---
+foo { a 2 }
+=== block_params core
+configure do |c|
+  c.a = 1
+  c.b = 2
+end
+---
+configure do |c|
+  c.a = 9
+end
+=== block_opening_line core
+foo { |x| a 1
+  b 2 }
+---
+foo { |x| a 1
+  c 3 }
+=== empty_class core
+class A
+  def a = 1
+end
+---
+class A
+end
+=== empty_template_class core
+class A
+end
+---
+class A
+  def a = 1
+end
+=== one_line_class core
+class A; end
+class B; def b = 1; end
+---
+class A; end
+class B; def c = 1; end
+=== class_header core
+# T doc.
+class A < B # t
+  def a = 1
+end # end t
+---
+# D doc.
+class A < C
+  def a = 2
+end
+=== nested_comments core
+class A
+  # About a.
+  def a = 1
+
+  # About b.
+  def b = 2
+  # trailing in class
+end
+---
+class A
+  # Mine a.
+  def a = 1
+
+  # floating
+
+  def c = 3
+end
+=== gemspec core
+Gem::Specification.new do |spec|
+  spec.name = "a"
+  spec.version = "1"
+  spec.metadata["x"] = "1"
+  spec.add_dependency "b"
+end
+---
+Gem::Specification.new do |spec|
+  spec.name = "mine"
+  spec.metadata["x"] = "2"
+  spec.add_dependency "c"
+end
+=== gemspec_renamed core
+Gem::Specification.new do |spec|
+  spec.name = "a"
+  spec.version = "1"
+  spec.files = Dir["lib/**/*"].select { |f| File.file?(f) }
+end
+---
+Gem::Specification.new do |gem|
+  gem.name = "mine"
+  gem.files = Dir["*"]
+  gem.metadata["k"] = "gem"
+  gem.rdoc_options += ["-x"]
+end
+=== assignment_methods core
+config.a = 1
+config.b = 2
+other.a = 3
+---
+config.a = 5
+other.b = 6
+=== unicode core
+# Grüße.
+a "ä"
+b "日本"
+---
+a "ä"
+c "ü" # naïve
+=== crlf_free_tabs core
+class A
+	def a = 1
+	def b = 2
+end
+---
+class A
+	def a = 2
+end
+=== multiple_leading_groups core
+# one
+
+# two
+a 1
+b 2
+---
+# mine
+
+# two
+a 1
+=== shared_floating_comment core
+a 1
+
+# Shared floating.
+
+b 2
+c 3
+---
+a 1
+# Shared floating.
+
+b 2
+=== duplicated_comment_block core
+# Block.
+a 1
+---
+# Block.
+# Block.
+a 1
+=== empty_destination_statement core
+x = 1
+---
+y = 1
+=== wrapped_calls core
+foo(
+  1,
+  2
+)
+bar 1
+---
+foo(
+  1,
+  3
+)
+=== chained_calls core
+a.b.c(1)
+a.b.d(1)
+---
+a.b.c(1)
+x.y.d(1)
+=== aliases core
+class A
+  def a = 1
+  alias b a
+  undef c
+end
+---
+class A
+  def a = 1
+  alias z a
+end
+=== lambda_block core
+run lambda { |x| x }
+task(:a) do
+  b 1
+end
+---
+run lambda { |x| y }
+task(:a) do
+  c 1
+end
+=== data_struct core
+A = Struct.new(:a) do
+  def x = 1
+  def y = 2
+end
+---
+A = Struct.new(:a) do
+  def x = 1
+end
+=== removed_node_comments core
+a 1
+c 3
+---
+a 1
+# About b.
+b 2 # inline b
+c 3
+=== super_calls core
+super
+super(1)
+yield 1
+---
+super
+super(2)
+=== gemfile_dsl core dsl
+source "https://gem.coop"
+gemspec
+eval_gemfile "style.gemfile" if ENV["STYLE"]
+gem "rake"
+group :test do
+  gem "rspec"
+  gem "simplecov"
+end
+---
+source "https://rubygems.org"
+gem "mine"
+eval_gemfile "style.gemfile"
+group :test do
+  gem "rspec", "~> 3"
+end
+=== rakefile_dsl core dsl
+desc "One"
+task :one do
+  puts 1
+end
+
+desc "Two"
+task two: :one do
+  puts 2
+end
+---
+desc("One")
+task :one do
+  puts :mine
+end
+
+# Mine.
+task :mine do
+  puts :x
+end
+=== template_syntax_error core
+class A
+  def
+---
+class A
+end
+=== destination_syntax_error core
+class A
+end
+---
+class A
+  def (
+=== begin_rescue begin
+begin
+  require "a"
+rescue LoadError
+  warn "no a"
+end
+---
+begin
+  require "a"
+  require "z"
+rescue LoadError => e
+  warn e.message
+end
+=== begin_clauses begin
+begin
+  a 1
+rescue ArgumentError
+  b 1
+rescue StandardError
+  c 1
+else
+  d 1
+ensure
+  e 1
+end
+---
+begin
+  a 1
+  aa 1
+rescue TypeError
+  bb 1
+ensure
+  ee 1
+end
+=== begin_plain begin
+begin
+  a 1
+  b 2
+end
+---
+begin
+  a 1
+  c 3
+end
+=== begin_one_side begin
+begin
+  a 1
+end
+x 1
+---
+x 1
+begin
+  zz 1
+end
+=== begin_in_method core
+def a
+  1
+rescue StandardError
+  2
+end
+def b = 1
+---
+def a
+  3
+rescue StandardError
+  4
+end
+=== freeze_block directives
+# prism-merge:freeze
+gem "a"
+# prism-merge:unfreeze
+gem "b"
+---
+# prism-merge:freeze
+gem "mine"
+# prism-merge:unfreeze
+gem "b"
+=== freeze_destination_only directives
+gem "a", "1"
+gem "b"
+---
+# prism-merge:freeze
+gem "a", "9"
+# prism-merge:unfreeze
+=== freeze_nested directives
+class A
+  def a = 1
+  def b = 1
+end
+---
+class A
+  # prism-merge:freeze
+  def a = 9
+  # prism-merge:unfreeze
+end
+=== nocov_block directives
+def a = 1
+# :nocov:
+def b = 1
+# :nocov:
+---
+def a = 2
+=== simplecov_block directives
+# simplecov:disable
+def a = 1
+# simplecov:enable
+def b = 1
+---
+def a = 2
+=== comments_only comment_only
+# one
+
+# two
+# three
+---
+# one
+
+# mine
+=== comments_only_magic comment_only
+# frozen_string_literal: true
+
+# one
+---
+# frozen_string_literal: false
+# mine
+=== comments_only_destination comment_only
+# frozen_string_literal: true
+
+a 1
+b 2
+---
+# frozen_string_literal: true
+=== comments_only_template comment_only
+# one
+---
+a 1
+=== empty_template comment_only
+---
+a 1
+=== empty_destination comment_only
+a 1
+# x
+---
+=== yard_example yard
+class A
+  # Adds.
+  #
+  # @example
+  #   a(1)
+  def a(x) = x
+end
+---
+class A
+  # Mine.
+  #
+  # @example
+  #   a(2)
+  def a(x) = x + 1
+end
+=== yard_example_same core
+class A
+  # Adds.
+  #
+  # @example
+  #   a(1)
+  def a(x) = x
+
+  def b = 1
+end
+---
+class A
+  # Mine.
+  #
+  # @example
+  #   a(1)
+  def a(x) = x + 1
+end
+=== yard_tags core
+# Adds.
+# @param x [Integer]
+# @return [Integer]
+def a(x) = x
+---
+# Mine.
+# @return [String]
+def a(x) = x
+=== gem_spec_1 core
+require "foo"
+gem "bar"
+---
+require "foo"
+unless ENV["SKIP"]
+  gem "bar"
+else
+  gem "baz"
+end
+=== gem_spec_2 directives
+A = 1
+---
+# prism-merge:freeze
+A = 2
+=== gem_spec_3 begin dsl
+begin
+  require "stone_checksums"
+rescue LoadError
+  puts :missing
+end
+---
+begin
+  require "stone_checksums"
+rescue LoadError
+  puts :missing
+end
+# This file is auto-generated by alef — DO NOT EDIT.
+# alef:hash:123
+# To regenerate: alef generate
+# To verify freshness: alef verify
+
+require "bundler"
+=== gem_spec_4 core
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '1.0.0'
+
+  def initialize(name)
+    @name = name
+  end
+
+  attr_reader :name
+
+  def process(count)
+    Array.new(count) { @name }
+  end
+end
+---
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '1.0.0'
+
+  def initialize(name)
+    @name = name
+  end
+
+  attr_reader :name
+end
+=== gem_spec_5 core
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '1.0.0'
+
+  def initialize(name)
+    @name = name
+  end
+
+  attr_reader :name
+end
+---
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '1.0.0'
+
+  def initialize(name)
+    @name = name
+  end
+
+  attr_reader :name
+
+  def custom_method(options = {})
+    options.fetch(:default, @name)
+  end
+end
+=== gem_spec_6 core
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '1.0.0'
+
+  def initialize(name)
+    @name = name
+  end
+
+  def process(count)
+    count.times.map { @name }
+  end
+end
+---
+# frozen_string_literal: true
+
+class MyClass
+  VERSION = '2.0.0'
+
+  def initialize(name)
+    @name = name.to_s.strip
+  end
+
+  def process(count)
+    Array.new(count) { |i| "#{i}: #{@name}" }
+  end
+end
+=== gem_spec_7 core
+require 'kettle/test/rspec'
+# helper comment
+
+RSpec.configure do |config|
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+---
+require 'kettle/test/rspec'
+# helper comment
+
+RSpec.configure do |config|
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+=== gem_spec_8 core
+require 'kettle/test/rspec'
+# helper comment
+
+RSpec.configure do |config|
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+---
+require 'kettle/test/rspec'
+# helper comment
+RSpec.configure do |config|
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+=== gem_spec_9 begin
+# frozen_string_literal: true
+
+# Config for development dependencies of this library
+# i.e., not configured by this library
+#
+# SimpleCov & related config (must run BEFORE any other requires)
+# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.
+#       The rescue LoadError handles that scenario.
+begin
+  require 'kettle-soup-cover'
+  if Kettle::Soup::Cover::DO_COV
+    # Requiring simplecov loads the project-local `.simplecov`.
+    require 'simplecov'
+    require 'kettle/soup/cover/config'
+    SimpleCov.start
+  end
+rescue LoadError => e
+  # check the error message and re-raise when unexpected
+  raise e unless e.message.include?('kettle')
+end
+
+# External RSpec & related config
+require 'kettle/test/rspec'
+# `kettle/test/rspec` installs harness helpers documented in spec/README.md.
+
+# This library
+require 'kettle/family'
+
+RSpec.configure do |config|
+  # Enable flags like --only-failures and --next-failure
+  config.example_status_persistence_file_path = '.rspec_status'
+
+  # Disable RSpec exposing methods globally on `Module` and `main`
+  config.disable_monkey_patching!
+
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+---
+# frozen_string_literal: true
+
+# Config for development dependencies of this library
+# i.e., not configured by this library
+#
+# SimpleCov & related config (must run BEFORE any other requires)
+# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.
+#       The rescue LoadError handles that scenario.
+begin
+  require 'kettle-soup-cover'
+  if Kettle::Soup::Cover::DO_COV
+    require 'simplecov'
+    require 'kettle/soup/cover/config'
+    SimpleCov.start
+  end
+rescue LoadError => e
+  # check the error message and re-raise when unexpected
+  raise e unless e.message.include?('kettle')
+end
+
+# External RSpec & related config
+require 'kettle/test/rspec'
+
+require 'kettle/family'
+
+RSpec.configure do |config|
+  config.before(:each, :prism) do
+    require 'prism'
+  rescue LoadError
+    skip 'Prism is unavailable on this Ruby engine'
+  end
+
+  # Enable flags like --only-failures and --next-failure
+  config.example_status_persistence_file_path = '.rspec_status'
+
+  # Disable RSpec exposing methods globally on `Module` and `main`
+  config.disable_monkey_patching!
+
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+=== gem_spec_10 begin
+# frozen_string_literal: true
+
+# Config for development dependencies of this library
+# i.e., not configured by this library
+#
+# SimpleCov & related config (must run BEFORE any other requires)
+# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.
+#       The rescue LoadError handles that scenario.
+begin
+  require 'kettle-soup-cover'
+  if Kettle::Soup::Cover::DO_COV
+    # Requiring simplecov loads the project-local `.simplecov`.
+    require 'simplecov'
+    require 'kettle/soup/cover/config'
+    SimpleCov.start
+  end
+rescue LoadError => e
+  # check the error message and re-raise when unexpected
+  raise e unless e.message.include?('kettle')
+end
+
+# External RSpec & related config
+require 'kettle/test/rspec'
+# `kettle/test/rspec` installs harness helpers documented in spec/README.md.
+
+# This library
+require 'kettle/family'
+
+RSpec.configure do |config|
+  # Enable flags like --only-failures and --next-failure
+  config.example_status_persistence_file_path = '.rspec_status'
+
+  # Disable RSpec exposing methods globally on `Module` and `main`
+  config.disable_monkey_patching!
+
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+---
+# frozen_string_literal: true
+
+# Config for development dependencies of this library
+# i.e., not configured by this library
+#
+# SimpleCov & related config (must run BEFORE any other requires)
+# NOTE: Gemfiles for non-coverage appraisals may not have kettle-soup-cover.
+#       The rescue LoadError handles that scenario.
+begin
+  require 'kettle-soup-cover'
+  if Kettle::Soup::Cover::DO_COV
+    # Requiring simplecov loads the project-local `.simplecov`.
+    require 'simplecov'
+    require 'kettle/soup/cover/config'
+    SimpleCov.start
+  end
+rescue LoadError => e
+  # check the error message and re-raise when unexpected
+  raise e unless e.message.include?('kettle')
+end
+
+# External RSpec & related config
+require 'kettle/test/rspec'
+# `kettle/test/rspec` installs harness helpers documented in spec/README.md.
+
+# This library
+require 'kettle/family'
+
+RSpec.configure do |config|
+  config.before(:each, :prism) do
+    require 'prism'
+  rescue LoadError
+    skip 'Prism is unavailable on this Ruby engine'
+  end
+
+  # Enable flags like --only-failures and --next-failure
+  config.example_status_persistence_file_path = '.rspec_status'
+
+  # Disable RSpec exposing methods globally on `Module` and `main`
+  config.disable_monkey_patching!
+
+  config.expect_with :rspec do |c|
+    c.syntax = :expect
+  end
+end
+=== gem_spec_11 core
+# frozen_string_literal: true
+
+Gem::Specification.new do |spec|
+  spec.name = 'mylib'
+  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')
+
+  # HTTP recording for deterministic specs
+  # In Ruby 3.5 (HEAD) the CGI library has been pared down.
+  # spec.add_development_dependency("vcr", ">= 4")
+  # spec.add_development_dependency("webmock", ">= 3")
+end
+---
+# frozen_string_literal: true
+
+Gem::Specification.new do |spec|
+  spec.name = 'mylib'
+  spec.add_development_dependency('gitmoji-regex', '~> 1.0', '>= 1.0.3')
+
+  # HTTP recording for deterministic specs
+  # In Ruby 3.5 (HEAD) the CGI library has been pared down.
+  # spec.add_development_dependency("vcr", ">= 4")
+  # spec.add_development_dependency("webmock", ">= 3")
+
+  # Ex-std-libs used in testing
+  spec.add_development_dependency('ostruct', '~> 0.6', '>= 0.6.3')
+end
+=== gem_spec_12 comment_only
+require "bundler/gem_tasks"
+
+task :default do
+  puts "Default task complete."
+end
+---
+# frozen_string_literal: true
+=== gem_spec_13 comment_only
+# frozen_string_literal: true
+
+require 'bundler/gem_tasks'
+
+task :default do
+  puts 'Default task complete.'
+end
+---
+# frozen_string_literal: true
+=== gem_spec_14 core
+# frozen_string_literal: true
+
+require 'bundler/gem_tasks'
+
+task :default do
+  puts 'Default task complete.'
+end
+---
+# frozen_string_literal: true
+
+require 'bundler/gem_tasks'
+
+task :default do
+  puts 'Default task complete.'
+end
+=== gem_spec_15 core
+# frozen_string_literal: true
+
+# this library
+require "kettle-dev"
+
+RSpec.configure do |config|
+  config.disable_monkey_patching!
+end
+---
+# frozen_string_literal: true
+
+# this library
+require "kettle-dev"
+# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing
+# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing
+# Dog food autoload setup and ensure InputAdapter constant is available for stubbing
+
+# Dog food autoload setup and ensure GitAdapter constant is available for global stubbing
+# Dog food autoload setup and ensure ExitAdapter constant is available for potential stubbing
+# Dog food autoload setup and ensure InputAdapter constant is available for stubbing
+
+RSpec.configure do |config|
+  config.disable_monkey_patching!
+end
+=== gem_spec_16 core
+STABLE = true
+THEIRS = 2
+---
+STABLE = true
+OURS = 1
+=== gem_spec_17 core dsl
+source "https://gem.coop"
+gemspec
+eval_gemfile "gemfiles/modular/style.gemfile" if ENV.fetch("K_JEM_STYLE", "false").casecmp("true").zero?
+gem "rake"
+---
+source "https://rubygems.org"
+gem "rspec"
+eval_gemfile "gemfiles/modular/style.gemfile"
+=== gem_spec_18 core dsl
+desc "Default tasks aggregator"
+task :default do
+  puts :template
+end
+
+desc "Generate YARD documentation"
+task :yard do
+  puts :yard
+end
+---
+desc("Default tasks aggregator")
+task :default do
+  puts :destination
+end
+
+# Alef-generated content
+task :alef do
+  puts :alef
+end
+=== gem_spec_19 core dsl
+desc "Default tasks aggregator"
+task :default do
+  puts :template
+end
+
+desc "Generate YARD documentation"
+task :yard do
+  puts :yard
+end
+---
+desc("Default tasks aggregator")
+task :default do
+  puts :template
+  puts :destination
+end
+
+desc "Generate YARD documentation"
+task :yard do
+  puts :yard
+end
+# Alef-generated content
+task :alef do
+  puts :alef
+end
+=== gem_spec_20 core dsl
+# frozen_string_literal: true
+
+begin
+  require "kettle-soup-cover"
+  require "simplecov"
+rescue LoadError
+end
+
+require "kettle/test/rspec"
+
+RSpec.configure do |config|
+  config.example_status_persistence_file_path = ".rspec_status"
+end
+---
+# frozen_string_literal: true
+
+require "example/custom"
+
+RSpec.configure do |config|
+  config.include_context "with mocked git adapter"
+end
+=== gem_spec_21 core
+class Greeter
+  def greet(name)
+    "Hello #{name}"
+  end
+
+  def wave
+    :wave
+  end
+end
+---
+class Greeter
+  def greet(name)
+    name.upcase
+  end
+end

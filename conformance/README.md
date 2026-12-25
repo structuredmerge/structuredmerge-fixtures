@@ -2,6 +2,8 @@
 
 The [impact cases](impact-v1/README.md) compare dependency upgrades against Ruby consumers in both CLI implementations.
 
+The [Ruby merge cases](prism-merge-v1/README.md) are recorded from the Ruby `prism-merge` gem and hold the Rust port to it.
+
 Shared manifests and other fixture-index material used by multiple language
 implementations to discover the same portable fixture subsets.
 

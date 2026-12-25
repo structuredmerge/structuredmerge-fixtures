@@ -1445,3 +1445,113 @@ class Greeter
     name.upcase
   end
 end
+=== destination_comments_deleted comment_only
+a 1
+# tail
+---
+# mine
+=== destination_comments_deleted_other_statement comment_only
+if c
+end
+# tail
+---
+# one
+
+# two
+=== comment_repeated_at_the_end core
+a 1
+# note
+
+b 1
+---
+a 1
+
+# tail
+=== comment_repeated_after_class begin
+class C
+end
+# note
+
+attr_reader :c
+---
+class C
+rescue E
+end
+=begin
+=end
+=== nested_statement_added_late core
+a do
+end
+X = 1
+---
+a do
+  X = 1
+end
+=== nested_class_added_late core
+if b
+end
+class B < C
+  b.freeze
+end
+---
+if b
+  class B
+  end
+end
+=== example_without_counterpart_moves yard
+# @example T
+#   foo
+# @return [X]
+X = 0
+---
+# @example U
+#   foo
+X = 2
+=== blank_added_after_tail core
+a 1
+
+# tail
+---
+b 1
+=== blank_added_over_three_runs core
+
+b 1
+
+# tail
+---
+# frozen_string_literal: true
+
+
+a 1
+=== blank_added_after_only_comment comment_only
+# Head
+
+
+---
+=== blank_removed_below_trailing_comment core
+a 1
+# note
+---
+a 1
+
+b 1
+=== blank_removed_at_the_end comment_only
+a 1
+
+---
+# frozen_string_literal: true
+
+=== blank_removed_before_end begin
+begin
+  a 1
+
+end
+---
+=== floating_comment_deleted core
+a 1
+# e
+b 1
+---
+a 1
+
+# tail

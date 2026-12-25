@@ -44,9 +44,10 @@ refuse them. Add a case once the gem is fixed:
 
 ## Merges that change on the second run
 
-Merging a template into its own output should change nothing. `unstable.txt` has
-minimal cases where the gem breaks that, tracked in
-[structuredmerge-ruby#290](https://github.com/structuredmerge/structuredmerge-ruby/issues/290).
+Merging a template into its own output should change nothing. `unstable.txt` is for
+minimal cases where the gem breaks that. It is empty now: the cases of
+[structuredmerge-ruby#290](https://github.com/structuredmerge/structuredmerge-ruby/issues/290)
+are fixed and recorded.
 Each is `=== <id> <kind> <option set>`, the template, `---`, and the destination.
 
 They fail on purpose, so CI does not run them and `cases.json` does not have them:

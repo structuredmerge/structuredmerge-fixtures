@@ -3357,10 +3357,10 @@
       "destination": "a 1\n\n# tail\n",
       "expected": {
         "destination_add": {
-          "output": "a 1\n\n# tail\n# note\n\nb 1\n"
+          "output": "a 1\n\n# tail\n\n# note\n\nb 1\n"
         },
         "destination_add_requires": {
-          "output": "a 1\n\n# tail\n# note\n\nb 1\n"
+          "output": "a 1\n\n# tail\n\n# note\n\nb 1\n"
         },
         "destination_only": {
           "output": "a 1\n\n# tail\n"
@@ -3666,6 +3666,35 @@
         },
         "destination_tail": {
           "output": "begin\n  a 1\n\nend\n"
+        }
+      }
+    },
+    {
+      "id": "floating_comment_deleted",
+      "feature": "core",
+      "template": "a 1\n# e\nb 1\n",
+      "destination": "a 1\n\n# tail\n",
+      "expected": {
+        "destination_add": {
+          "output": "a 1\n\n# tail\n\n# e\nb 1\n"
+        },
+        "destination_add_requires": {
+          "output": "a 1\n\n# tail\n\n# e\nb 1\n"
+        },
+        "destination_only": {
+          "output": "a 1\n\n# tail\n"
+        },
+        "template_add": {
+          "output": "a 1\n\n# tail\n\n# e\nb 1\n"
+        },
+        "template_only": {
+          "output": "a 1\n\n# tail\n"
+        },
+        "template_exact": {
+          "output": "a 1\n\n# tail\n\n# e\nb 1\n"
+        },
+        "destination_tail": {
+          "output": "a 1\n\n# tail\n\n# e\nb 1\n"
         }
       }
     }

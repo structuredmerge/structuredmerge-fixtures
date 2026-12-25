@@ -1547,3 +1547,11 @@ begin
 
 end
 ---
+=== floating_comment_deleted core
+a 1
+# e
+b 1
+---
+a 1
+
+# tail

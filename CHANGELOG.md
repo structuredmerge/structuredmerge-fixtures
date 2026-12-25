@@ -5,7 +5,7 @@
 ### Added
 
 - Add Ruby merge cases recorded from the `prism-merge` gem 8.1.0 (`conformance/prism-merge-v1`), with the script that records and checks them.
-- Record the 13 Ruby merges that changed on the second run and no longer do, and re-record the rest from `prism-merge` after 8.1.0 (structuredmerge-ruby#289 and #292).
+- Record the 14 Ruby merges that changed on the second run and no longer do, and re-record the rest from `prism-merge` after 8.1.0 (structuredmerge-ruby#289, #292 and #293).
 - Add shared Ruby dependency impact cases for both CLIs and a runtime check that executes every case: recorded outcomes must match, and SAFE cases must behave the same before and after.
 - Add impact cases for load-time code, implicit calls (`to_s`, `==`, `each`, hooks), protected visibility, core extensions and `frozen_string_literal`.
 - Add impact cases for declarations inside class-body and top-level conditionals. The existing `class body conditional def` case now expects BEHAVIORAL, because a method declared in a conditional is followed like any other.

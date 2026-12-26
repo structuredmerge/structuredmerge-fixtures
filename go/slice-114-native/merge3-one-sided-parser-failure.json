@@ -1,6 +1,10 @@
 {
   "dialect": "go",
   "operation": "merge3",
+  "description": "One merge3 input that the Go parser rejects. `expected` is the parse of `malformed_source`. `expected_merge` is the merge: text is the floor, so the three files are merged as text, the result carries a parse_error warning naming `failed_role`, and no parse of the output is claimed.",
+  "expected": {
+    "category": "parse_error"
+  },
   "cases": [
     {
       "name": "ours-partial-expression",
@@ -8,7 +12,12 @@
       "ours_source": "package main\nfunc Broken() { value := }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nfunc Broken() { value := }\n",
-      "failed_role": "ours"
+      "failed_role": "ours",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\nfunc Broken() { value := }\n||||||| base\n\nfunc left() int { return 1 }\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "theirs-partial-parameter-list",
@@ -16,7 +25,12 @@
       "ours_source": "package main\n\nfunc left() int { return 2 }\n",
       "theirs_source": "package main\nfunc Broken(first int second string) {}\n",
       "malformed_source": "package main\nfunc Broken(first int second string) {}\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 2 }\n||||||| base\n\nfunc left() int { return 1 }\n=======\nfunc Broken(first int second string) {}\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "ours-recovered-var-initializer",
@@ -24,7 +38,12 @@
       "ours_source": "package main\nvar Broken = ;\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nvar Broken = ;\n",
-      "failed_role": "ours"
+      "failed_role": "ours",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\nvar Broken = ;\n||||||| base\n\nfunc left() int { return 1 }\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "theirs-recovered-struct-declaration",
@@ -32,7 +51,12 @@
       "ours_source": "package main\n\nfunc left() int { return 2 }\n",
       "theirs_source": "package main\ntype Broken struct { Field int\nfunc Later() {}\n",
       "malformed_source": "package main\ntype Broken struct { Field int\nfunc Later() {}\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\ntype Broken struct { Field int\n<<<<<<< ours\nfunc left() int { return 2 }\n||||||| base\nfunc left() int { return 1 }\n=======\nfunc Later() {}\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -40,7 +64,12 @@
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "name": "ours-recovered-import-group",
       "malformed_source": "package main\nimport (\n\"fmt\"\n",
-      "failed_role": "ours"
+      "failed_role": "ours",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\nimport (\n<<<<<<< ours\n\"fmt\"\n||||||| base\nfunc left() int { return 1 }\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -48,7 +77,12 @@
       "theirs_source": "package main\nconst (\n A = 1\n B =\n)\n",
       "name": "theirs-recovered-const-group",
       "malformed_source": "package main\nconst (\n A = 1\n B =\n)\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 2 }\n||||||| base\n\nfunc left() int { return 1 }\n=======\nconst (\n A = 1\n B =\n)\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -56,7 +90,12 @@
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "name": "ours-recovered-composite-literal",
       "malformed_source": "package main\nfunc Broken() { _ = []int{1, 2\n}\nfunc Later() {}\n",
-      "failed_role": "ours"
+      "failed_role": "ours",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\nfunc Broken() { _ = []int{1, 2\n}\nfunc Later() {}\n||||||| base\n\nfunc left() int { return 1 }\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -64,7 +103,12 @@
       "theirs_source": "package main\ntype T struct{}\nfunc (t *T M() {}\n",
       "name": "theirs-recovered-method-receiver",
       "malformed_source": "package main\ntype T struct{}\nfunc (t *T M() {}\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\ntype T struct{}\n<<<<<<< ours\nfunc left() int { return 2 }\n||||||| base\nfunc left() int { return 1 }\n=======\nfunc (t *T M() {}\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -72,7 +116,12 @@
       "theirs_source": "package main\ntype Broken =\nfunc Later() {}\n",
       "name": "theirs-recovered-type-alias",
       "malformed_source": "package main\ntype Broken =\nfunc Later() {}\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\ntype Broken =\n<<<<<<< ours\nfunc left() int { return 2 }\n||||||| base\nfunc left() int { return 1 }\n=======\nfunc Later() {}\n>>>>>>> theirs\n"
+      }
     },
     {
       "base_source": "package main\n\nfunc left() int { return 1 }\n",
@@ -80,7 +129,12 @@
       "theirs_source": "package main\nfunc Broken() { if true { return }\nfunc Later() {}\n",
       "name": "theirs-recovered-unclosed-function-body",
       "malformed_source": "package main\nfunc Broken() { if true { return }\nfunc Later() {}\n",
-      "failed_role": "theirs"
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\nfunc Broken() { if true { return }\n<<<<<<< ours\nfunc left() int { return 2 }\n||||||| base\nfunc left() int { return 1 }\n=======\nfunc Later() {}\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-partial-expression",
@@ -88,7 +142,12 @@
       "ours_source": "package main\n\nfunc left() int { return 2 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 1 }\n",
       "malformed_source": "package main\nfunc Broken() { value := }\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 2 }\n||||||| base\nfunc Broken() { value := }\n=======\n\nfunc left() int { return 1 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-partial-parameter-list",
@@ -96,7 +155,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nfunc Broken(first int second string) {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 1 }\n||||||| base\nfunc Broken(first int second string) {}\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-var-initializer",
@@ -104,7 +168,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nvar Broken = ;\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 1 }\n||||||| base\nvar Broken = ;\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-struct-declaration",
@@ -112,7 +181,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\ntype Broken struct { Field int\nfunc Later() {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n\n<<<<<<< ours\nfunc left() int { return 1 }\n||||||| base\nfunc Later() {}\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-import-group",
@@ -120,7 +194,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nimport (\n\"fmt\"\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n\n<<<<<<< ours\nfunc left() int { return 1 }\n||||||| base\n\"fmt\"\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-const-group",
@@ -128,7 +207,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nconst (\n A = 1\n B =\n)\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 1 }\n||||||| base\nconst (\n A = 1\n B =\n)\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-composite-literal",
@@ -136,7 +220,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nfunc Broken() { _ = []int{1, 2\n}\nfunc Later() {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n<<<<<<< ours\n\nfunc left() int { return 1 }\n||||||| base\nfunc Broken() { _ = []int{1, 2\n}\nfunc Later() {}\n=======\n\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-method-receiver",
@@ -144,7 +233,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\ntype T struct{}\nfunc (t *T M() {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n\n<<<<<<< ours\nfunc left() int { return 1 }\n||||||| base\nfunc (t *T M() {}\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-type-alias",
@@ -152,7 +246,12 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\ntype Broken =\nfunc Later() {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n\n<<<<<<< ours\nfunc left() int { return 1 }\n||||||| base\nfunc Later() {}\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
     },
     {
       "name": "base-recovered-unclosed-function-body",
@@ -160,13 +259,36 @@
       "ours_source": "package main\n\nfunc left() int { return 1 }\n",
       "theirs_source": "package main\n\nfunc left() int { return 2 }\n",
       "malformed_source": "package main\nfunc Broken() { if true { return }\nfunc Later() {}\n",
-      "failed_role": "base"
+      "failed_role": "base",
+      "expected_merge": {
+        "ok": false,
+        "conflicts": 1,
+        "conflicted_output": "package main\n\n<<<<<<< ours\nfunc left() int { return 1 }\n||||||| base\nfunc Later() {}\n=======\nfunc left() int { return 2 }\n>>>>>>> theirs\n"
+      }
+    },
+    {
+      "name": "ours-rejected-apart-from-theirs-edit",
+      "base_source": "package main\n\nfunc a() int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "ours_source": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "theirs_source": "package main\n\nfunc a() int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 2 }\n",
+      "malformed_source": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "failed_role": "ours",
+      "expected_merge": {
+        "ok": true,
+        "output": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 2 }\n"
+      }
+    },
+    {
+      "name": "theirs-rejected-apart-from-ours-edit",
+      "base_source": "package main\n\nfunc a() int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "ours_source": "package main\n\nfunc a() int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 2 }\n",
+      "theirs_source": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "malformed_source": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 1 }\n",
+      "failed_role": "theirs",
+      "expected_merge": {
+        "ok": true,
+        "output": "package main\n\nfunc a( int { return 1 }\n\nfunc keep() {}\n\nfunc b() int { return 2 }\n"
+      }
     }
-  ],
-  "expected": {
-    "ok": false,
-    "category": "parse_error",
-    "output": null,
-    "conflicted_output": null
-  }
+  ]
 }

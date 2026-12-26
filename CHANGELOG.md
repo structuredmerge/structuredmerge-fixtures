@@ -24,6 +24,7 @@
 
 ### Added
 
+- Add `polyglot/typed-core/yaml_common_nested_merge.json`: a YAML common merge descends into a nested mapping (spec slice 1065), merging an edit of one entry with an entry added to the same mapping.
 - Add recursive merge cases for the text and Go profiles (spec slice 1056): descent into an owner both sides edited, occurrence pairing, ordered and unordered child groups, scoped conflicts and two-way preference at the deepest difference. Each three-way case records what `git merge-file` does with the same inputs.
 - Add Ruby merge cases recorded from the `prism-merge` gem 8.1.0 (`conformance/prism-merge-v1`), with the script that records and checks them.
 - Record the 14 Ruby merges that changed on the second run and no longer do, and re-record the rest from `prism-merge` after 8.1.0 (structuredmerge-ruby#289, #292 and #293).

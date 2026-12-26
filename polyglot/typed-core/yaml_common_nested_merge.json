@@ -1,0 +1,48 @@
+{
+  "id": "yaml_common_nested_merge",
+  "category": "yaml_common_merge",
+  "call": "yaml_common_merge",
+  "description": "Common typed merge descends into a nested mapping: an edit of one entry beside an entry added to the same mapping, with the comment above an entry kept.",
+  "input": {
+    "base": "parent:\n  # about nested\n  nested: base\n  kept: 1\nother: base\n",
+    "ours": "parent:\n  # about nested\n  nested: ours\n  kept: 1\nother: base\n",
+    "theirs": "parent:\n  # about nested\n  nested: base\n  kept: 1\n  new: 2\nother: theirs\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "schema",
+      "value": "https://structuredmerge.org/schemas/provider-result/v1.json"
+    },
+    {
+      "type": "equals",
+      "field": "request_id",
+      "value": "typed-common-merge3"
+    },
+    {
+      "type": "equals",
+      "field": "provider.provider_id",
+      "value": "kernel.yaml"
+    },
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "parent:\n  # about nested\n  nested: ours\n  kept: 1\n  new: 2\nother: theirs\n"
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 0
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

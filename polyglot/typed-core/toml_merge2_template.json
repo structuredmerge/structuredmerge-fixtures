@@ -1,0 +1,32 @@
+{
+  "id": "toml_merge2_template",
+  "category": "toml_common_merge2",
+  "call": "toml_common_merge2",
+  "description": "The current file's values stand. The pairs and tables only the incoming template has are added where they belong.",
+  "input": {
+    "incoming": "name = \"template\"\nedition = \"2024\"\n\n[a]\nx = 9\ny = 2\n\n[b]\nz = 3\n",
+    "current": "name = \"mine\"\n\n[a]\nx = 1\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "name = \"mine\"\nedition = \"2024\"\n\n[a]\nx = 1\ny = 2\n\n[b]\nz = 3\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.directional_roles_preserved",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

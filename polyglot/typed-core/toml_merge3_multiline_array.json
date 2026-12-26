@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_multiline_array",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "An array on several lines that ends with a comma: one side appends, the other adds a first element.",
+  "input": {
+    "base": "deps = [\n  \"a\",\n  \"b\",\n]\n",
+    "ours": "deps = [\n  \"a\",\n  \"b\",\n  \"c\",\n]\n",
+    "theirs": "deps = [\n  \"0\",\n  \"a\",\n  \"b\",\n]\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "deps = [\n  \"0\",\n  \"a\",\n  \"b\",\n  \"c\",\n]\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_array_of_tables",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "The elements of an array of tables pair by where they are: one side adds a pair to the first, the other appends a third.",
+  "input": {
+    "base": "[[bin]]\nname = \"a\"\n\n[[bin]]\nname = \"b\"\n",
+    "ours": "[[bin]]\nname = \"a\"\npath = \"a.rs\"\n\n[[bin]]\nname = \"b\"\n",
+    "theirs": "[[bin]]\nname = \"a\"\n\n[[bin]]\nname = \"b\"\n\n[[bin]]\nname = \"c\"\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "[[bin]]\nname = \"a\"\npath = \"a.rs\"\n\n[[bin]]\nname = \"b\"\n\n[[bin]]\nname = \"c\"\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

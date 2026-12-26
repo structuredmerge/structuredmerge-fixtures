@@ -2,7 +2,7 @@
   "id": "bash_merge2_reordered",
   "category": "bash_common_merge2",
   "call": "bash_common_merge2",
-  "description": "Shared typed Bash merge2 contract: bash_merge2_reordered",
+  "description": "An incoming statement the current source lacks is added after the incoming statement before it, once the current source has reached that statement.",
   "input": {
     "incoming": "b=2\nnew=3\na=1\n",
     "current": "a=9\nb=8\n"
@@ -11,12 +11,17 @@
     {
       "type": "equals",
       "field": "ok",
-      "value": false
+      "value": true
     },
     {
       "type": "equals",
       "field": "output",
-      "value": null
+      "value": "a=9\nb=8\nnew=3\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
     }
   ]
 }

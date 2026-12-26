@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_document_pair",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "A pair of the document goes above its tables: below a table header it would belong to the table.",
+  "input": {
+    "base": "[a]\nx = 1\n",
+    "ours": "[a]\nx = 2\n",
+    "theirs": "name = \"n\"\n\n[a]\nx = 1\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "name = \"n\"\n\n[a]\nx = 2\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

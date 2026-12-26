@@ -30,6 +30,8 @@
 
 ### Added
 
+- Add TOML typed-core fixtures for `kernel.toml.document.v1` (calls `toml_common_merge3`, `toml_common_merge2`, and `capability_toml`): pairs and tables added by both sides, a document pair placed above the tables, inline and multi-line arrays, inline tables, arrays of tables paired by occurrence, a removed table with its comment, a conflict scoped to one pair, and three template merges.
+
 - `json_merge3_added_members`, `json_merge3_removed_last_member` and `json_merge3_trailing_comma`: members added below the last one by both sides, a removed last member, an array appended to, and a JSON5 trailing comma with a comment, merged with the commas where they belong.
 
 - Add `polyglot/typed-core/yaml_common_nested_merge.json`: a YAML common merge descends into a nested mapping (spec slice 1065), merging an edit of one entry with an entry added to the same mapping.

@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_added_tables",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "Each side adds a table at the end. Both are kept, each with the blank line above it.",
+  "input": {
+    "base": "[a]\nx = 1\n",
+    "ours": "[a]\nx = 1\n\n[b]\ny = 2\n",
+    "theirs": "[a]\nx = 1\n\n[c]\nz = 3\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "[a]\nx = 1\n\n[b]\ny = 2\n\n[c]\nz = 3\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

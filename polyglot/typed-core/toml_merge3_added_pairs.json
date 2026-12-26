@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_added_pairs",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "Each side adds a pair below the last one of a table. Both are kept; lines alone conflict here.",
+  "input": {
+    "base": "[a]\nx = 1\n",
+    "ours": "[a]\nx = 1\ny = 2\n",
+    "theirs": "[a]\nx = 1\nz = 3\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "[a]\nx = 1\ny = 2\nz = 3\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

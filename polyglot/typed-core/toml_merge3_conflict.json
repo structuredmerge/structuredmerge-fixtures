@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_conflict",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "Both sides change one pair differently. The conflict is that pair; the pair one side adds is not part of it.",
+  "input": {
+    "base": "[a]\nx = 1\ny = 1\n",
+    "ours": "[a]\nx = 2\ny = 1\nw = 0\n",
+    "theirs": "[a]\nx = 3\ny = 5\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": false
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": null
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 1
+    },
+    {
+      "type": "equals",
+      "field": "conflicts[0].canonical.subject.structural_path",
+      "value": "/table:a/key:x"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "toml_merge2_collections",
+  "category": "toml_common_merge2",
+  "call": "toml_common_merge2",
+  "description": "The template's array elements and inline-table pairs the current file lacks are added, each after the member it follows in the template.",
+  "input": {
+    "incoming": "deps = [\"a\", \"b\", \"c\"]\np = { x = 1, y = 2 }\n",
+    "current": "deps = [\"a\", \"b\"]\np = { x = 7, w = 0 }\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "deps = [\"a\", \"b\", \"c\"]\np = { x = 7, y = 2, w = 0 }\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.directional_roles_preserved",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

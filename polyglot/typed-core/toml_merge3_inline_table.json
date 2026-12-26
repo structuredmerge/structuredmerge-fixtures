@@ -1,0 +1,33 @@
+{
+  "id": "toml_merge3_inline_table",
+  "category": "toml_common_merge3",
+  "call": "toml_common_merge3",
+  "description": "An inline table is merged pair by pair: one side adds a pair, the other changes one. The comma the added pair needs is a copy of another.",
+  "input": {
+    "base": "p = { x = 1, y = 2 }\n",
+    "ours": "p = { x = 1, y = 2, z = 3 }\n",
+    "theirs": "p = { x = 9, y = 2 }\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "p = { x = 9, y = 2, z = 3 }\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

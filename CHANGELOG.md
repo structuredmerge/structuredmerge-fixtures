@@ -30,6 +30,7 @@
 
 ### Added
 
+- Add `ruby_merge2_addition_gap` and `ruby_merge2_addition_gap_destination_only`: a member the template adds above a current member that has no blank line above it brings the blank line that followed it in the template.
 - Add `json_merge2_written_separator` and `json_merge3_written_separator`: no source has a comma to copy, and the merge writes the one the group declares.
 - Add `json_merge3_refused_comment` and `json_merge3_refused_jsonc_syntax`: a `merge3` of what the dialect refuses is merged as text with a warning.
 - Add the call `ruby_common_merge3_additions` (`input.concurrent_additions`) with `ruby_merge3_additions_keep_both`, `ruby_merge3_additions_conflict` and `ruby_merge3_additions_text_lines`: the caller chooses whether two different additions at one place of an ordered group conflict or are both kept, ours first.

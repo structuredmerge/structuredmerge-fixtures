@@ -1,0 +1,27 @@
+{
+  "id": "ruby_merge2_addition_gap_destination_only",
+  "category": "ruby_common_merge2",
+  "call": "ruby_common_merge2",
+  "description": "The template adds a method above a statement only the current file has: the blank line that followed the method in the template comes with it.",
+  "input": {
+    "incoming": "def new\n  0\nend\n\ndef a\n  1\nend\n",
+    "current": "x = 1\n\ndef a\n  2\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "def new\n  0\nend\n\nx = 1\n\ndef a\n  2\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

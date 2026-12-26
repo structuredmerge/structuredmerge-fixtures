@@ -1,0 +1,29 @@
+{
+  "id": "ruby_merge3_additions_conflict",
+  "category": "ruby_common_merge3_additions",
+  "call": "ruby_common_merge3_additions",
+  "description": "Each side adds a different gem at one line and the caller asks for a conflict, which is also the default.",
+  "input": {
+    "base": "source \"https://gem.coop\"\n\ngem \"a\"\n",
+    "ours": "source \"https://gem.coop\"\n\ngem \"a\"\ngem \"b\"\n",
+    "theirs": "source \"https://gem.coop\"\n\ngem \"a\"\ngem \"c\"\n",
+    "concurrent_additions": "conflict"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": false
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": null
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 1
+    }
+  ]
+}

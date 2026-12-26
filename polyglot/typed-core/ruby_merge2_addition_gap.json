@@ -1,0 +1,27 @@
+{
+  "id": "ruby_merge2_addition_gap",
+  "category": "ruby_common_merge2",
+  "call": "ruby_common_merge2",
+  "description": "The template adds a gem above the current file's first one, which has a comment and no blank line above it: the addition brings the blank line that followed it.",
+  "input": {
+    "incoming": "gem \"a\"\n\ngem \"b\"\n",
+    "current": "# mine\ngem \"b\"\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "gem \"a\"\n\n# mine\ngem \"b\"\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

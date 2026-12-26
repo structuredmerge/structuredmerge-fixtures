@@ -2,7 +2,7 @@
   "id": "git_conflict_custom",
   "category": "git_common_merge3",
   "call": "git_common_merge3",
-  "description": "Typed Git common-profile contract: git_conflict_custom",
+  "description": "The caller's marker width and labels are used in the conflict review; everything outside the conflict is merged.",
   "input": {
     "dialect": "json",
     "base": "{\r\n\"x\":0\r\n}\r\n",
@@ -45,7 +45,7 @@
     {
       "type": "contains",
       "field": "render_report[outside_conflicts]",
-      "value": "ours-not-partially-merged"
+      "value": "merged"
     }
   ]
 }

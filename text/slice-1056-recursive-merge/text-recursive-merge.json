@@ -105,7 +105,7 @@
     {
       "case_id": "same-token-conflict",
       "mode": "three_way",
-      "why": "A token is an atom. Changed differently on both sides, it is the conflict, and nothing wider is.",
+      "why": "A token is an atom. Changed differently on both sides it conflicts, and the conflict is its line: no conflict is smaller than a line. The other lines still merge.",
       "base_source": "one\nthe quick brown fox\nthree\n",
       "ours_source": "ONE\nthe fast brown fox\nthree\n",
       "theirs_source": "one\nthe slow brown fox\nTHREE\n",
@@ -118,18 +118,14 @@
         "conflict_count": 1,
         "conflicts": [
           {
-            "level": "tokens",
+            "level": "lines",
             "kind": "edit_edit",
-            "base": "quick",
-            "ours": "fast",
-            "theirs": "slow",
-            "line": 2
+            "base": "the quick brown fox\n",
+            "ours": "the fast brown fox\n",
+            "theirs": "the slow brown fox\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "ONE\n",
-          "THREE\n"
-        ],
+        "review": "ONE\n<<<<<<< ours\nthe fast brown fox\n||||||| base\nthe quick brown fox\n=======\nthe slow brown fox\n>>>>>>> theirs\nTHREE\n",
         "decisions": []
       }
     },
@@ -151,19 +147,12 @@
           {
             "level": "lines",
             "kind": "insert_insert",
-            "after": "alpha\n",
-            "ours": [
-              "ours\n"
-            ],
-            "theirs": [
-              "theirs\n"
-            ]
+            "base": null,
+            "ours": "ours\n",
+            "theirs": "theirs\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "alpha\n",
-          "omega\n"
-        ],
+        "review": "alpha\n<<<<<<< ours\nours\n||||||| base\n=======\ntheirs\n>>>>>>> theirs\nomega\n",
         "decisions": []
       }
     },
@@ -190,10 +179,7 @@
             "theirs": "BRAVO\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "alpha\n",
-          "charlie\n"
-        ],
+        "review": "alpha\n<<<<<<< ours\n||||||| base\nbravo\n=======\nBRAVO\n>>>>>>> theirs\ncharlie\n",
         "decisions": []
       }
     },

@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_removed_method",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "A removed method takes the comment above it; the other side's edit of the method after it stands.",
+  "input": {
+    "base": "class A\n  # old\n  def old\n    0\n  end\n\n  def keep\n    1\n  end\nend\n",
+    "ours": "class A\n  def keep\n    1\n  end\nend\n",
+    "theirs": "class A\n  # old\n  def old\n    0\n  end\n\n  def keep\n    2\n  end\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  def keep\n    2\n  end\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_gemfile",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "A call is identified by its method and first argument: one side changes one gem's version, the other the gem on the next line. Lines alone conflict here.",
+  "input": {
+    "base": "# frozen_string_literal: true\n\nsource \"https://rubygems.org\"\n\ngem \"rake\", \"~> 12\"\ngem \"rspec\", \"~> 3.0\"\n",
+    "ours": "# frozen_string_literal: true\n\nsource \"https://rubygems.org\"\n\ngem \"rake\", \"~> 13\"\ngem \"rspec\", \"~> 3.0\"\n",
+    "theirs": "# frozen_string_literal: true\n\nsource \"https://rubygems.org\"\n\ngem \"rake\", \"~> 12\"\ngem \"rspec\", \"~> 3.13\"\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# frozen_string_literal: true\n\nsource \"https://rubygems.org\"\n\ngem \"rake\", \"~> 13\"\ngem \"rspec\", \"~> 3.13\"\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

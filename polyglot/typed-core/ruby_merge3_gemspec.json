@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_gemspec",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "A block is descended into, and a call that assigns is identified by its receiver.",
+  "input": {
+    "base": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"1\"\nend\n",
+    "ours": "Gem::Specification.new do |spec|\n  spec.name = \"a\"\n  spec.version = \"2\"\nend\n",
+    "theirs": "Gem::Specification.new do |spec|\n  spec.name = \"b\"\n  spec.version = \"1\"\n  spec.license = \"MIT\"\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "Gem::Specification.new do |spec|\n  spec.name = \"b\"\n  spec.version = \"2\"\n  spec.license = \"MIT\"\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

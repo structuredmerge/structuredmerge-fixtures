@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_singleton",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "A singleton method and an instance method of one name are two members.",
+  "input": {
+    "base": "class A\n  def a = 1\n  def self.a = 1\nend\n",
+    "ours": "class A\n  def a = 2\n  def self.a = 1\nend\n",
+    "theirs": "class A\n  def a = 1\n  def self.a = 3\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  def a = 2\n  def self.a = 3\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

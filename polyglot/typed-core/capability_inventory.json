@@ -13,7 +13,7 @@
     {
       "type": "count_equals",
       "field": "profiles.profiles",
-      "value": 10
+      "value": 11
     },
     {
       "type": "count_equals",

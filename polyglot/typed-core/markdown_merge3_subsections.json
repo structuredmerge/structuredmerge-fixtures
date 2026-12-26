@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_subsections",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "A subsection is descended into.",
+  "input": {
+    "base": "# T\n\n## A\n\n### X\n\nx\n\n### Y\n\ny\n",
+    "ours": "# T\n\n## A\n\n### X\n\nx1\n\n### Y\n\ny\n",
+    "theirs": "# T\n\n## A\n\n### X\n\nx\n\n### Y\n\ny1\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\n## A\n\n### X\n\nx1\n\n### Y\n\ny1\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

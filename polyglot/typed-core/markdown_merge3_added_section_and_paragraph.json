@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_added_section_and_paragraph",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "One side adds a section between two; the other appends a paragraph to the section above it. Lines alone conflict here: the additions touch.",
+  "input": {
+    "base": "# T\n\n## A\n\na\n\n## C\n\nc\n",
+    "ours": "# T\n\n## A\n\na\n\n## B\n\nb\n\n## C\n\nc\n",
+    "theirs": "# T\n\n## A\n\na\n\nmore\n\n## C\n\nc\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\n## A\n\na\n\nmore\n\n## B\n\nb\n\n## C\n\nc\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

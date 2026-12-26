@@ -8,6 +8,8 @@
 
 ### Changed
 
+- JSON and Git-JSON common merges are the recursive walk's results. `git_conflict_absent` and `git_conflict_overlap` show a conflict on a one-line object as that line in a scoped review block (the overlap case is one rendered conflict, not two unrendered ones); `git_conflict_mixed` merges theirs' change outside the conflict block; `git_conflict_custom` reports `outside_conflicts: merged`. `json_duplicate_object_keys`: the Rust profile's `merge2` pairs a name written twice by occurrence and succeeds, and its `merge3` conflict is the line (`/`). `conformance/cli-v1/typed-git.json`: `ours-parse-error` is merged as text and is a conflict (driver exit 1), not an error.
+
 - Python common merges are the recursive walk's results: `python_common_merge2_reordered_anchors` succeeds and adds `b = 2` after `a`; `python_common_merge2_insert` reports no `changes` (the walk reports what it copied as source segments).
 
 - Bash merges are the recursive walk's results. **Behaviour change:** `bash_merge3_inline_comment_owner_deletion` no longer promotes the inline comment of a removed assignment to a line of its own; the line is removed as the side that removed it wrote. `ast-merge/bash_unmanaged_source_membership_conflict` case 1 (renamed `deleted_function_takes_its_comment_beside_an_independent_edit`) merges cleanly instead of conflicting. `bash_merge2_reordered` succeeds and adds `new=3` after `b`.
@@ -27,6 +29,8 @@
 - Recursive merge cases (spec slice 1057): every conflict case now gives what base, ours and theirs hold as exact text (`null` when absent) and `review`, the exact conflict review text. `must_contain_outside_conflicts` is removed in favour of it. `same-token-conflict` and `same-statement-conflict-is-scoped` report level `lines`: a conflict is never smaller than a line. `polyglot/typed-core/go_merge3_conflict.json` `rust_host` is the scoped review, and the descriptions of two Go deletion cases say what the Rust host now does.
 
 ### Added
+
+- `json_merge3_added_members`, `json_merge3_removed_last_member` and `json_merge3_trailing_comma`: members added below the last one by both sides, a removed last member, an array appended to, and a JSON5 trailing comma with a comment, merged with the commas where they belong.
 
 - Add `polyglot/typed-core/yaml_common_nested_merge.json`: a YAML common merge descends into a nested mapping (spec slice 1065), merging an edit of one entry with an entry added to the same mapping.
 - Add recursive merge cases for the text and Go profiles (spec slice 1056): descent into an owner both sides edited, occurrence pairing, ordered and unordered child groups, scoped conflicts and two-way preference at the deepest difference. Each three-way case records what `git merge-file` does with the same inputs.

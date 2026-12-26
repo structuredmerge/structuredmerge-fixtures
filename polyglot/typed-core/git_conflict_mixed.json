@@ -2,7 +2,7 @@
   "id": "git_conflict_mixed",
   "category": "git_common_merge3",
   "call": "git_common_merge3",
-  "description": "Typed Git common-profile contract: git_conflict_mixed",
+  "description": "A conflict in one member does not stop the merge of another: the review holds theirs' change outside the conflict block.",
   "input": {
     "dialect": "json",
     "base": "{\n\"x\":0,\n\"other\":0\n}\n",
@@ -18,9 +18,9 @@
       "value": false
     },
     {
-      "type": "contains",
+      "type": "equals",
       "field": "conflicted_output",
-      "value": "\"other\":0\n}\n"
+      "value": "{\n<<<<<<< ours\n\"x\":1,\n||||||| base\n\"x\":0,\n=======\n\"x\":2,\n>>>>>>> theirs\n\"other\":9\n}\n"
     },
     {
       "type": "contains",

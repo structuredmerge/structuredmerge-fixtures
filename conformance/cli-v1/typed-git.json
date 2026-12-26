@@ -37,7 +37,7 @@
       "base": "{\"a\":1}\n",
       "ours": "{\"a\":",
       "theirs": "{\"a\":3}\n",
-      "expected": {"git_exit": 1, "driver_exit": 2, "outcome": "error", "preserve_ours": true}
+      "expected": {"git_exit": 1, "driver_exit": 1, "outcome": "conflict", "preserve_ours": true}
     },
     {
       "id": "cold-grammar",

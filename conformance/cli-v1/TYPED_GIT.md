@@ -12,8 +12,10 @@ Conflict policy is leave-ours unless `conflict_policy: write` is explicit.
 
 Expected `git_exit` and reported `driver_exit` are distinct: Git returns 1 for
 both unresolved conflict and driver error, while the typed report distinguishes
-conflict (1) from unavailable/parser failure (2). Never classify conflict from
-the Git process exit alone. Preserve the typed result nested in the CLI report.
+conflict (1) from an unavailable parser (2). Never classify conflict from
+the Git process exit alone. An input the parser rejects is not a failure: the
+three files are merged as text, with a warning, so `ours-parse-error` is a
+conflict where its lines conflict. Preserve the typed result nested in the CLI report.
 
 Clean merges verify stage-0 bytes and JSON content. Failed/conflicted merges
 verify all three unresolved index stages and either exact ours preservation or

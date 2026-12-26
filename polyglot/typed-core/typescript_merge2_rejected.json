@@ -2,7 +2,7 @@
   "id": "typescript_merge2_rejected",
   "category": "typescript_common_merge2",
   "call": "typescript_common_merge2",
-  "description": "Shared typed typescript merge2: merge2_rejected",
+  "description": "An incoming import of a name the current source already binds from another module is not added; the incoming declaration is.",
   "input": {
     "dialect": "typescript",
     "incoming": "import { x } from 'x';\nfunction added() {}\n",
@@ -12,12 +12,17 @@
     {
       "type": "equals",
       "field": "ok",
-      "value": false
+      "value": true
     },
     {
       "type": "equals",
       "field": "output",
-      "value": null
+      "value": "import { x } from 'y';\nfunction added() {}\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
     }
   ]
 }

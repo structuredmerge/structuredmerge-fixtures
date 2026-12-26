@@ -17,7 +17,7 @@
     {
       "type": "equals",
       "field": "output",
-      "value": "// @ts-nocheck\nexport function added() {}\nfunction f() {}\n// footer\n"
+      "value": "// @ts-nocheck\n// incoming header\nexport function added() {}\nfunction f() {}\n// footer\n"
     },
     {
       "type": "equals",

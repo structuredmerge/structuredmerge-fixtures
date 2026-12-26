@@ -2,7 +2,7 @@
   "id": "python_common_merge2_reordered_anchors",
   "category": "python_common_merge2",
   "call": "python_common_merge2",
-  "description": "Rust-owned directional merge through the installed common API with native LibCST facts.",
+  "description": "An incoming statement the current source lacks is added after the incoming statement before it, once the current source has reached that statement.",
   "input": {
     "incoming": "a = 1\nb = 2\nc = 3\n",
     "current": "c = 30\na = 10\n"
@@ -11,7 +11,7 @@
     {
       "type": "equals",
       "field": "ok",
-      "value": false
+      "value": true
     },
     {
       "type": "equals",
@@ -21,7 +21,7 @@
     {
       "type": "equals",
       "field": "output",
-      "value": null
+      "value": "c = 30\na = 10\nb = 2\n"
     },
     {
       "type": "equals",
@@ -39,9 +39,9 @@
       "value": 0
     },
     {
-      "type": "count_equals",
-      "field": "diagnostics",
-      "value": 1
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
     }
   ]
 }

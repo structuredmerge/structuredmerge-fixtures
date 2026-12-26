@@ -1,0 +1,33 @@
+{
+  "id": "rbs_merge3_added_declarations",
+  "category": "rbs_common_merge3",
+  "call": "rbs_common_merge3",
+  "description": "Each side adds a declaration at the end of the file.",
+  "input": {
+    "base": "class A\nend\n",
+    "ours": "class A\nend\n\nclass B\nend\n",
+    "theirs": "class A\nend\n\nmodule C\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\nend\n\nclass B\nend\n\nmodule C\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

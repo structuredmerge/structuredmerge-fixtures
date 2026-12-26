@@ -1,0 +1,33 @@
+{
+  "id": "rbs_merge3_declaration_kinds",
+  "category": "rbs_common_merge3",
+  "call": "rbs_common_merge3",
+  "description": "Constants, type aliases, globals and interfaces are identified by kind and name.",
+  "input": {
+    "base": "V: String\ntype id = Integer\n$glob: Integer\ninterface _E\n  def each: () -> void\nend\n",
+    "ours": "V: Symbol\ntype id = Integer\n$glob: Integer\ninterface _E\n  def each: () -> void\n  def size: () -> Integer\nend\n",
+    "theirs": "V: String\ntype id = Integer | String\n$glob: Float\ninterface _E\n  def each: () -> void\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "V: Symbol\ntype id = Integer | String\n$glob: Float\ninterface _E\n  def each: () -> void\n  def size: () -> Integer\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

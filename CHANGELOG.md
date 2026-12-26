@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Python common merges are the recursive walk's results: `python_common_merge2_reordered_anchors` succeeds and adds `b = 2` after `a`; `python_common_merge2_insert` reports no `changes` (the walk reports what it copied as source segments).
+
 - Bash merges are the recursive walk's results. **Behaviour change:** `bash_merge3_inline_comment_owner_deletion` no longer promotes the inline comment of a removed assignment to a line of its own; the line is removed as the side that removed it wrote. `ast-merge/bash_unmanaged_source_membership_conflict` case 1 (renamed `deleted_function_takes_its_comment_beside_an_independent_edit`) merges cleanly instead of conflicting. `bash_merge2_reordered` succeeds and adds `new=3` after `b`.
 
 - The generated assertions of four Rust fixtures follow the recursive walk, as their merges already did: `rust_merge3_guard` and `rust_merge3_guard_shortcut` merge cleanly, `rust_merge2_use_rejected` adds the incoming `use` and item, `rust_merge3_malformed_owner` is a clean text merge.

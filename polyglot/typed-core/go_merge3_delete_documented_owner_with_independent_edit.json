@@ -1,7 +1,7 @@
 {
   "id": "go_merge3_delete_documented_owner_with_independent_edit",
   "contract": "go_merge3_delete_documented_owner_with_independent_edit",
-  "description": "Deleting a Go function that owns a Doc comment while the other tip edits a retained function. go/ast attaches the Doc to the declaration. The native Ruby provider fails closed. The Rust host lifts the family membership guard for individually named owners (not package or grouped declarations) by selecting whole source lines per owner decision, byte-proven and reparsed, so the Doc comment leaves with its owner.",
+  "description": "Deleting a Go function that owns a Doc comment while the other tip edits a retained function. go/ast attaches the Doc to the declaration. The native Ruby provider fails closed. In the Rust host's recursive merge a declaration owns the comment lines directly above it, so the Doc comment leaves with its function.",
   "input": {
     "base": "package main\n\n// a docs\nfunc a() {}\n\nfunc b() { return 1 }\n",
     "ours": "package main\n\nfunc b() { return 1 }\n",

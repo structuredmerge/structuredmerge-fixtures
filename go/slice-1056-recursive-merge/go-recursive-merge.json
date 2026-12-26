@@ -84,7 +84,7 @@
     {
       "case_id": "same-statement-conflict-is-scoped",
       "mode": "three_way",
-      "why": "One statement changed differently on both sides. Only that statement conflicts; theirs' edit to another function still lands.",
+      "why": "One statement changed differently on both sides. Only that line conflicts; theirs' edit to another function still lands.",
       "base_source": "package main\n\nfunc left() int {\n\treturn 1\n}\n\nfunc right() int {\n\tx := 1\n\treturn x\n}\n",
       "ours_source": "package main\n\nfunc left() int {\n\treturn 1\n}\n\nfunc right() int {\n\tx := 2\n\treturn x\n}\n",
       "theirs_source": "package main\n\nfunc left() int {\n\treturn 5\n}\n\nfunc right() int {\n\tx := 3\n\treturn x\n}\n",
@@ -98,17 +98,14 @@
         "conflicts": [
           {
             "path": "/function:right",
-            "level": "tokens",
+            "level": "lines",
             "kind": "edit_edit",
-            "base": "1",
-            "ours": "2",
-            "theirs": "3"
+            "base": "\tx := 1\n",
+            "ours": "\tx := 2\n",
+            "theirs": "\tx := 3\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "\treturn 5\n",
-          "func right() int {\n"
-        ],
+        "review": "package main\n\nfunc left() int {\n\treturn 5\n}\n\nfunc right() int {\n<<<<<<< ours\n\tx := 2\n||||||| base\n\tx := 1\n=======\n\tx := 3\n>>>>>>> theirs\n\treturn x\n}\n",
         "decisions": []
       }
     },
@@ -161,18 +158,12 @@
             "path": "/const_block",
             "level": "const_specs",
             "kind": "insert_insert",
-            "ours": [
-              "Blue"
-            ],
-            "theirs": [
-              "Cyan"
-            ]
+            "base": null,
+            "ours": "\tBlue\n",
+            "theirs": "\tCyan\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "\tRed = iota\n",
-          "\tGreen\n"
-        ],
+        "review": "package main\n\nconst (\n\tRed = iota\n\tGreen\n<<<<<<< ours\n\tBlue\n||||||| base\n=======\n\tCyan\n>>>>>>> theirs\n)\n",
         "decisions": []
       }
     },
@@ -225,13 +216,13 @@
           {
             "path": "/function:gone",
             "level": "declarations",
-            "kind": "delete_edit"
+            "kind": "delete_edit",
+            "base": "\nfunc gone() int {\n\treturn 1\n}\n",
+            "ours": null,
+            "theirs": "\nfunc gone() int {\n\treturn 2\n}\n"
           }
         ],
-        "must_contain_outside_conflicts": [
-          "func keep() {}\n",
-          "func tail() int {\n"
-        ],
+        "review": "package main\n\nfunc keep() {}\n<<<<<<< ours\n||||||| base\n\nfunc gone() int {\n\treturn 1\n}\n=======\n\nfunc gone() int {\n\treturn 2\n}\n>>>>>>> theirs\n\nfunc tail() int {\n\treturn 0\n}\n",
         "decisions": []
       }
     },

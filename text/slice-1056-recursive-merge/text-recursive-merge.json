@@ -1,0 +1,259 @@
+{
+  "contract": {
+    "family": "text",
+    "operation": "recursive_merge",
+    "spec": "RECURSIVE_MERGE_CONTRACT.md",
+    "description": "Recursive merge over the text profile: lines, then tokens."
+  },
+  "cases": [
+    {
+      "case_id": "different-lines",
+      "mode": "three_way",
+      "why": "The base case of the recursion: a text node's children are lines.",
+      "base_source": "alpha\nbravo\ncharlie\ndelta\necho\n",
+      "ours_source": "alpha\nBRAVO\ncharlie\ndelta\necho\n",
+      "theirs_source": "alpha\nbravo\ncharlie\ndelta\nECHO\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 0
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "alpha\nBRAVO\ncharlie\ndelta\nECHO\n",
+        "decisions": [
+          {
+            "level": "lines",
+            "child": "bravo\n",
+            "rule": "changed_in_ours"
+          },
+          {
+            "level": "lines",
+            "child": "echo\n",
+            "rule": "changed_in_theirs"
+          }
+        ],
+        "reparse_after_render": true,
+        "equals_baseline": true
+      }
+    },
+    {
+      "case_id": "adjacent-lines",
+      "mode": "three_way",
+      "why": "Two different children changed. Children are merged one by one, so touching lines do not collide.",
+      "base_source": "alpha\nbravo\ncharlie\n",
+      "ours_source": "alpha\nBRAVO\ncharlie\n",
+      "theirs_source": "alpha\nbravo\nCHARLIE\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "alpha\nBRAVO\nCHARLIE\n",
+        "decisions": [
+          {
+            "level": "lines",
+            "child": "bravo\n",
+            "rule": "changed_in_ours"
+          },
+          {
+            "level": "lines",
+            "child": "charlie\n",
+            "rule": "changed_in_theirs"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "same-line-different-tokens",
+      "mode": "three_way",
+      "why": "A line changed on both sides is descended into: its children are tokens.",
+      "base_source": "the quick brown fox\n",
+      "ours_source": "the fast brown fox\n",
+      "theirs_source": "the quick brown dog\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "the fast brown dog\n",
+        "decisions": [
+          {
+            "level": "lines",
+            "child": "the quick brown fox\n",
+            "rule": "descend"
+          },
+          {
+            "level": "tokens",
+            "child": "quick",
+            "rule": "changed_in_ours"
+          },
+          {
+            "level": "tokens",
+            "child": "fox",
+            "rule": "changed_in_theirs"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "same-token-conflict",
+      "mode": "three_way",
+      "why": "A token is an atom. Changed differently on both sides, it is the conflict, and nothing wider is.",
+      "base_source": "one\nthe quick brown fox\nthree\n",
+      "ours_source": "ONE\nthe fast brown fox\nthree\n",
+      "theirs_source": "one\nthe slow brown fox\nTHREE\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "level": "tokens",
+            "kind": "edit_edit",
+            "base": "quick",
+            "ours": "fast",
+            "theirs": "slow",
+            "line": 2
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "ONE\n",
+          "THREE\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "ordered-insertions-at-one-position",
+      "mode": "three_way",
+      "why": "Lines are an ordered group. Two different insertions at one position have no provable order.",
+      "base_source": "alpha\nomega\n",
+      "ours_source": "alpha\nours\nomega\n",
+      "theirs_source": "alpha\ntheirs\nomega\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "level": "lines",
+            "kind": "insert_insert",
+            "after": "alpha\n",
+            "ours": [
+              "ours\n"
+            ],
+            "theirs": [
+              "theirs\n"
+            ]
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "alpha\n",
+          "omega\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "delete-versus-edit",
+      "mode": "three_way",
+      "why": "A child removed on one side and changed on the other.",
+      "base_source": "alpha\nbravo\ncharlie\n",
+      "ours_source": "alpha\ncharlie\n",
+      "theirs_source": "alpha\nBRAVO\ncharlie\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "level": "lines",
+            "kind": "delete_edit",
+            "base": "bravo\n",
+            "ours": null,
+            "theirs": "BRAVO\n"
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "alpha\n",
+          "charlie\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "preference-applies-at-the-deepest-difference",
+      "mode": "two_way",
+      "why": "Without a base the walk is the same; where two present children differ and cannot be descended further, the preference decides.",
+      "template_source": "alpha\nthe quick brown fox\ncharlie\ntemplate only\n",
+      "destination_source": "alpha\nthe quick brown dog\ncharlie\n",
+      "options": {
+        "preference": "destination",
+        "add_template_only_nodes": true
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "alpha\nthe quick brown dog\ncharlie\ntemplate only\n",
+        "decisions": [
+          {
+            "level": "tokens",
+            "child": "fox",
+            "rule": "preference_destination"
+          },
+          {
+            "level": "lines",
+            "child": "template only\n",
+            "rule": "template_only_added"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "preference-template",
+      "mode": "two_way",
+      "why": "The same inputs with the other preference.",
+      "template_source": "alpha\nthe quick brown fox\ncharlie\n",
+      "destination_source": "alpha\nthe quick brown dog\ncharlie\ndestination only\n",
+      "options": {
+        "preference": "template",
+        "add_template_only_nodes": true
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "alpha\nthe quick brown fox\ncharlie\ndestination only\n",
+        "decisions": [
+          {
+            "level": "tokens",
+            "child": "fox",
+            "rule": "preference_template"
+          },
+          {
+            "level": "lines",
+            "child": "destination only\n",
+            "rule": "destination_only_kept"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    }
+  ]
+}

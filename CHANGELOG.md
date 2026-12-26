@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Go two-way merge places a template-only declaration after the template sibling before it instead of at the end of the file (spec slice 1059): `go/slice-112-merge/module-merge.json` now expects `FormatName` before `Greet`, as in the template, after the destination's last import. **Implementations that append template-only declarations no longer conform.**
+
 - Go `merge2` adds an import the incoming source brings: `polyglot/typed-core/go_merge2_import_rejected.json` is renamed `go_merge2_import_added.json` and now expects the merged output instead of a refusal.
 
 - Go `merge3` with an input the parser rejects (spec slice 1058): `go/slice-114-native/merge3-one-sided-parser-failure.json` no longer expects the merge to fail. Every case gains `expected_merge`, the text merge of the three files (output, or conflict count and review); two new cases merge cleanly. `expected` now describes only the parse of `malformed_source`. **Consumers that asserted a failed merge from this file must read `expected_merge`.**

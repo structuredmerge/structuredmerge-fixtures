@@ -9,7 +9,7 @@
   },
   "expected": {
     "outcome": "clean",
-    "output": "fn b() {}\n/// ours docs\nfn ours() {}\n\n\n\nfn a() {}\n",
+    "output": "/// ours docs\nfn ours() {}\n\n\n\nfn b() {}\n\n\n\nfn a() {}\n",
     "ruby_native_outcome": "unmanaged_source_change conflict"
   }
 }

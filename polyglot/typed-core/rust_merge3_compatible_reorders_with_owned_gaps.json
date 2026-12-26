@@ -9,7 +9,7 @@
   },
   "expected": {
     "outcome": "clean",
-    "output": "// docs for b\nfn b() { 2 }\n\n// docs for a\nfn a() { 1 }\n\n\n// docs for d\nfn d() { 2 }\n\n// docs for c\nfn c() { 1 }\n",
+    "output": "// docs for b\nfn b() { 2 }\n\n// docs for a\nfn a() { 1 }\n\n\n// docs for d\nfn d() { 2 }\n\n\n// docs for c\nfn c() { 1 }\n",
     "ruby_native_outcome": "unmanaged_source_change conflict"
   }
 }

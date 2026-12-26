@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Recursive merge cases (spec slice 1057): every conflict case now gives what base, ours and theirs hold as exact text (`null` when absent) and `review`, the exact conflict review text. `must_contain_outside_conflicts` is removed in favour of it. `same-token-conflict` and `same-statement-conflict-is-scoped` report level `lines`: a conflict is never smaller than a line. `polyglot/typed-core/go_merge3_conflict.json` `rust_host` is the scoped review, and the descriptions of two Go deletion cases say what the Rust host now does.
+
 ### Added
 
 - Add recursive merge cases for the text and Go profiles (spec slice 1056): descent into an owner both sides edited, occurrence pairing, ordered and unordered child groups, scoped conflicts and two-way preference at the deepest difference. Each three-way case records what `git merge-file` does with the same inputs.

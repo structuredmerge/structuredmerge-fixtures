@@ -4,6 +4,6 @@
   "destination": "import \"fmt\"\nimport \"strings\"\n\nfunc Greet(name string) string {\n  return fmt.Sprint(strings.ToUpper(name))\n}\n",
   "expected": {
     "ok": true,
-    "output": "import \"fmt\"\nimport \"strings\"\n\nfunc Greet(name string) string {\n  return fmt.Sprint(strings.ToUpper(name))\n}\n\nfunc FormatName(name string) string {\n  return name\n}\n"
+    "output": "import \"fmt\"\nimport \"strings\"\n\nfunc FormatName(name string) string {\n  return name\n}\n\nfunc Greet(name string) string {\n  return fmt.Sprint(strings.ToUpper(name))\n}\n"
   }
 }

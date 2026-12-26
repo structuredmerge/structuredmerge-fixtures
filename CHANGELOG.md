@@ -30,6 +30,8 @@
 
 ### Added
 
+- Add Markdown typed-core fixtures for `kernel.markdown.sections.v1` (calls `markdown_common_merge3`, `markdown_common_merge2`, and `capability_markdown`): independent edits, a removed section, a section and a paragraph added where they touch, subsections, front matter and code, a list, a conflict scoped to one section, and a template merge. `capability_inventory` counts eleven profiles.
+
 - Add RBS typed-core fixtures for `kernel.rbs.declarations.v1` (calls `rbs_common_merge3`, `rbs_common_merge2`, and `capability_rbs`): methods and declarations added by both sides, a nested class, singleton and instance methods of one name, a removed method with its comment, every declaration kind, overloads, a conflict scoped to one method, and a template merge. `capability_inventory` counts ten profiles.
 
 - Add TOML typed-core fixtures for `kernel.toml.document.v1` (calls `toml_common_merge3`, `toml_common_merge2`, and `capability_toml`): pairs and tables added by both sides, a document pair placed above the tables, inline and multi-line arrays, inline tables, arrays of tables paired by occurrence, a removed table with its comment, a conflict scoped to one pair, and three template merges.

@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_independent",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "Each side changes a paragraph of a different section.",
+  "input": {
+    "base": "# T\n\nintro\n\n## A\n\na\n\n## B\n\nb\n",
+    "ours": "# T\n\nintro!\n\n## A\n\na\n\n## B\n\nb\n",
+    "theirs": "# T\n\nintro\n\n## A\n\na2\n\n## B\n\nb\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\nintro!\n\n## A\n\na2\n\n## B\n\nb\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

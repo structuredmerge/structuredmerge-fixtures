@@ -1,0 +1,32 @@
+{
+  "id": "markdown_merge2_template",
+  "category": "markdown_common_merge2",
+  "call": "markdown_common_merge2",
+  "description": "The current file's text stands. The sections only the incoming template has are added.",
+  "input": {
+    "incoming": "# T\n\n## A\n\ntemplate a\n\n## B\n\nb\n",
+    "current": "# T\n\n## A\n\nmine\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\n## A\n\nmine\n\n## B\n\nb\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.directional_roles_preserved",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

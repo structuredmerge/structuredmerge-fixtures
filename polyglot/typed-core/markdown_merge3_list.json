@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_list",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "Each side adds an item at a different end of a list.",
+  "input": {
+    "base": "# T\n\n- a\n- b\n- c\n",
+    "ours": "# T\n\n- 0\n- a\n- b\n- c\n",
+    "theirs": "# T\n\n- a\n- b\n- c\n- d\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\n- 0\n- a\n- b\n- c\n- d\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

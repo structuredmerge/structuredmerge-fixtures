@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_front_matter_and_code",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "Front matter and a fenced code block are blocks of their own.",
+  "input": {
+    "base": "---\nt: 1\n---\n\n# T\n\n```sh\nrun\n```\n\nend\n",
+    "ours": "---\nt: 2\n---\n\n# T\n\n```sh\nrun\n```\n\nend\n",
+    "theirs": "---\nt: 1\n---\n\n# T\n\n```sh\nrun --now\n```\n\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "---\nt: 2\n---\n\n# T\n\n```sh\nrun --now\n```\n\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_conflict",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "Both sides change one paragraph differently. The conflict is inside that section; the other side's edit of another section is merged.",
+  "input": {
+    "base": "# T\n\n## A\n\na\n\n## B\n\nb\n",
+    "ours": "# T\n\n## A\n\nours\n\n## B\n\nb2\n",
+    "theirs": "# T\n\n## A\n\ntheirs\n\n## B\n\nb\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": false
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": null
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 1
+    },
+    {
+      "type": "equals",
+      "field": "conflicts[0].canonical.subject.structural_path",
+      "value": "/section:T/section:A"
+    }
+  ]
+}

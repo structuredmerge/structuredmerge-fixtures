@@ -1,0 +1,33 @@
+{
+  "id": "markdown_merge3_removed_section",
+  "category": "markdown_common_merge3",
+  "call": "markdown_common_merge3",
+  "description": "One side removes a section; the other edits the section after it and adds one at the end.",
+  "input": {
+    "base": "# T\n\n## A\n\na\n\n## B\n\nb\n",
+    "ours": "# T\n\n## B\n\nb\n",
+    "theirs": "# T\n\n## A\n\na\n\n## B\n\nb2\n\n## C\n\nc\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "# T\n\n## B\n\nb2\n\n## C\n\nc\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

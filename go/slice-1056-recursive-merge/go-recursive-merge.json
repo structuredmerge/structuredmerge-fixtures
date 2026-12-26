@@ -129,15 +129,13 @@
         "expected_source": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {}\n",
         "decisions": [
           {
-            "path": "/import_block",
+            "path": "/import_block/\"os\"",
             "level": "import_specs",
-            "child": "\"os\"",
             "rule": "added_in_ours"
           },
           {
-            "path": "/import_block",
+            "path": "/import_block/\"strings\"",
             "level": "import_specs",
-            "child": "\"strings\"",
             "rule": "added_in_theirs"
           }
         ],

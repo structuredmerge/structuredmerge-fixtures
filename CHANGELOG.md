@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** remove the ten `python_native_merge` and `yaml_native_merge` fixtures (`python_independent_assignments`, `python_byte_preservation`, `python_conflicting_assignment`, `python_unsupported_owner`, `python_native_syntax_failure`, `yaml_independent_entries`, `yaml_byte_preservation`, `yaml_conflicting_entry`, `yaml_unsupported_owner`, `yaml_native_syntax_failure`). Core no longer has `merge_python_declarations` or `merge_yaml_mapping`; the `python_common_*` and `yaml_common_*` fixtures cover the same merges through the common operation.
+
 ### Changed
 
 - Python common merges are the recursive walk's results: `python_common_merge2_reordered_anchors` succeeds and adds `b = 2` after `a`; `python_common_merge2_insert` reports no `changes` (the walk reports what it copied as source segments).

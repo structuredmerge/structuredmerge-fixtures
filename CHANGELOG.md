@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Go `merge2` adds an import the incoming source brings: `polyglot/typed-core/go_merge2_import_rejected.json` is renamed `go_merge2_import_added.json` and now expects the merged output instead of a refusal.
+
 - Go `merge3` with an input the parser rejects (spec slice 1058): `go/slice-114-native/merge3-one-sided-parser-failure.json` no longer expects the merge to fail. Every case gains `expected_merge`, the text merge of the three files (output, or conflict count and review); two new cases merge cleanly. `expected` now describes only the parse of `malformed_source`. **Consumers that asserted a failed merge from this file must read `expected_merge`.**
 
 - Recursive merge cases (spec slice 1057): every conflict case now gives what base, ours and theirs hold as exact text (`null` when absent) and `review`, the exact conflict review text. `must_contain_outside_conflicts` is removed in favour of it. `same-token-conflict` and `same-statement-conflict-is-scoped` report level `lines`: a conflict is never smaller than a line. `polyglot/typed-core/go_merge3_conflict.json` `rust_host` is the scoped review, and the descriptions of two Go deletion cases say what the Rust host now does.

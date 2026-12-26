@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_nested",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "A class in a module is descended into: one side changes a method, the other adds one with its comment and changes a constant.",
+  "input": {
+    "base": "module M\n  V = 1\n\n  class A\n    def a\n      1\n    end\n  end\nend\n",
+    "ours": "module M\n  V = 1\n\n  class A\n    def a\n      11\n    end\n  end\nend\n",
+    "theirs": "module M\n  V = 2\n\n  class A\n    def a\n      1\n    end\n\n    # b\n    def b = 2\n  end\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "module M\n  V = 2\n\n  class A\n    def a\n      11\n    end\n\n    # b\n    def b = 2\n  end\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

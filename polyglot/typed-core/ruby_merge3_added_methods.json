@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_added_methods",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "Each side adds a method below the last one of a class. Both are kept; lines alone conflict here.",
+  "input": {
+    "base": "class A\n  def a\n    1\n  end\nend\n",
+    "ours": "class A\n  def a\n    1\n  end\n\n  def b\n    2\n  end\nend\n",
+    "theirs": "class A\n  def a\n    1\n  end\n\n  def c\n    3\n  end\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  def a\n    1\n  end\n\n  def b\n    2\n  end\n\n  def c\n    3\n  end\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

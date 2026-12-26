@@ -1,0 +1,33 @@
+{
+  "id": "ruby_merge3_conflict",
+  "category": "ruby_common_merge3",
+  "call": "ruby_common_merge3",
+  "description": "Both sides change one method differently. The conflict is that method; the method one side adds is not part of it.",
+  "input": {
+    "base": "class A\n  def a\n    1\n  end\n\n  def b\n    1\n  end\nend\n",
+    "ours": "class A\n  def a\n    2\n  end\n\n  def b\n    1\n  end\n\n  def c = 1\nend\n",
+    "theirs": "class A\n  def a\n    3\n  end\n\n  def b\n    5\n  end\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": false
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": null
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 1
+    },
+    {
+      "type": "equals",
+      "field": "conflicts[0].canonical.subject.structural_path",
+      "value": "/class:A/def:a"
+    }
+  ]
+}

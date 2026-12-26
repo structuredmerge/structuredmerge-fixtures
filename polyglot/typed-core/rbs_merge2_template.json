@@ -1,0 +1,32 @@
+{
+  "id": "rbs_merge2_template",
+  "category": "rbs_common_merge2",
+  "call": "rbs_common_merge2",
+  "description": "The current file's signatures stand. The methods and declarations only the incoming template has are added.",
+  "input": {
+    "incoming": "class A\n  def a: () -> void\n  def b: () -> void\nend\n\nclass B\nend\n",
+    "current": "class A\n  def a: () -> Integer\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  def a: () -> Integer\n  def b: () -> void\nend\n\nclass B\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.directional_roles_preserved",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

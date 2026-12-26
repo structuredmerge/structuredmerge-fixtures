@@ -1,0 +1,33 @@
+{
+  "id": "rbs_merge3_removed_method",
+  "category": "rbs_common_merge3",
+  "call": "rbs_common_merge3",
+  "description": "A removed method takes the comment above it; the other side's changed attribute and added include stand.",
+  "input": {
+    "base": "class A\n  attr_reader n: String\n\n  # old\n  def old: () -> void\n\n  def keep: () -> void\nend\n",
+    "ours": "class A\n  attr_reader n: String\n\n  def keep: () -> void\nend\n",
+    "theirs": "class A\n  include Comparable\n  attr_reader n: Symbol\n\n  # old\n  def old: () -> void\n\n  def keep: () -> void\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  include Comparable\n  attr_reader n: Symbol\n\n  def keep: () -> void\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

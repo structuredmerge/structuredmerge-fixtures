@@ -1,0 +1,33 @@
+{
+  "id": "rbs_merge3_overloads",
+  "category": "rbs_common_merge3",
+  "call": "rbs_common_merge3",
+  "description": "A method with overloads on several lines is one member.",
+  "input": {
+    "base": "class A\n  def a: () -> void\n       | (String) -> void\n  def z: () -> void\nend\n",
+    "ours": "class A\n  def a: () -> void\n       | (String) -> void\n       | (Integer) -> void\n  def z: () -> void\nend\n",
+    "theirs": "class A\n  def a: () -> void\n       | (String) -> void\n  def z: () -> Integer\nend\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "class A\n  def a: () -> void\n       | (String) -> void\n       | (Integer) -> void\n  def z: () -> Integer\nend\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.base_participated",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

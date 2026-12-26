@@ -1,0 +1,39 @@
+{
+  "id": "json_merge3_refused_jsonc_syntax",
+  "category": "json_common_merge3",
+  "call": "json_common_merge3",
+  "description": "JSONC does not accept JSON5 syntax: the files are merged as text, and a warning names each file that has it.",
+  "input": {
+    "dialect": "jsonc",
+    "base": "{\n  a: 1,\n  m: 0,\n  n: 0,\n  b: 1\n}\n",
+    "ours": "{\n  a: 2,\n  m: 0,\n  n: 0,\n  b: 1\n}\n",
+    "theirs": "{\n  a: 1,\n  m: 0,\n  n: 0,\n  b: 2\n}\n"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "{\n  a: 2,\n  m: 0,\n  n: 0,\n  b: 2\n}\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": false
+    },
+    {
+      "type": "contains",
+      "field": "render_report[strategy]",
+      "value": "text-source-plan"
+    },
+    {
+      "type": "count_equals",
+      "field": "diagnostics",
+      "value": 3
+    }
+  ]
+}

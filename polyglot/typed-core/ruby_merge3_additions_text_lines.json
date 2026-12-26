@@ -1,0 +1,29 @@
+{
+  "id": "ruby_merge3_additions_text_lines",
+  "category": "ruby_common_merge3_additions",
+  "call": "ruby_common_merge3_additions",
+  "description": "Keeping both is for a group's members: the lines of a method body still conflict.",
+  "input": {
+    "base": "def a\n  1\nend\n",
+    "ours": "def a\n  1\n  2\nend\n",
+    "theirs": "def a\n  1\n  3\nend\n",
+    "concurrent_additions": "keep_both"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": false
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": null
+    },
+    {
+      "type": "count_equals",
+      "field": "conflicts",
+      "value": 1
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "json_merge3_written_separator",
+  "category": "json_common_merge3",
+  "call": "json_common_merge3",
+  "description": "Both sides add the first member of an object and no revision has a comma: one is written between them.",
+  "input": {
+    "dialect": "json",
+    "base": "{\"o\":{}}",
+    "ours": "{\"o\":{\"a\":1}}",
+    "theirs": "{\"o\":{\"b\":2}}"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "{\"o\":{\"a\":1,\"b\":2}}"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    },
+    {
+      "type": "contains",
+      "field": "render_report[strategy]",
+      "value": "source-plan"
+    }
+  ]
+}

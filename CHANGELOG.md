@@ -30,6 +30,9 @@
 
 ### Added
 
+- Add `json_merge2_written_separator` and `json_merge3_written_separator`: no source has a comma to copy, and the merge writes the one the group declares.
+- Add `json_merge3_refused_comment` and `json_merge3_refused_jsonc_syntax`: a `merge3` of what the dialect refuses is merged as text with a warning.
+- Add the call `ruby_common_merge3_additions` (`input.concurrent_additions`) with `ruby_merge3_additions_keep_both`, `ruby_merge3_additions_conflict` and `ruby_merge3_additions_text_lines`: the caller chooses whether two different additions at one place of an ordered group conflict or are both kept, ours first.
 - Add Ruby typed-core fixtures for `kernel.ruby.statements.v1` (calls `ruby_common_merge3`, `ruby_common_merge2`, and `capability_ruby`): methods added by both sides, a nested class, singleton and instance methods of one name, a Gemfile, a gemspec block, a removed method with its comment, a conflict scoped to one method, and a template merge. Core runs each through both Prism and tree-sitter. `capability_inventory` counts twelve profiles.
 
 - Add Markdown typed-core fixtures for `kernel.markdown.sections.v1` (calls `markdown_common_merge3`, `markdown_common_merge2`, and `capability_markdown`): independent edits, a removed section, a section and a paragraph added where they touch, subsections, front matter and code, a list, a conflict scoped to one section, and a template merge. `capability_inventory` counts eleven profiles.

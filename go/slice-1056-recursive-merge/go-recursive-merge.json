@@ -1,0 +1,304 @@
+{
+  "contract": {
+    "family": "go",
+    "operation": "recursive_merge",
+    "spec": "RECURSIVE_MERGE_CONTRACT.md",
+    "description": "Recursive merge over the Go profile: declarations, grouped specs, statements, then the text profile."
+  },
+  "cases": [
+    {
+      "case_id": "same-function-different-statements",
+      "mode": "three_way",
+      "why": "Both tips edit one function. The function is descended into; its body's statements are its children.",
+      "base_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 2\n\tz := 3\n\treturn x + y + z\n}\n",
+      "ours_source": "package main\n\nfunc run() int {\n\tx := 10\n\ty := 2\n\tz := 3\n\treturn x + y + z\n}\n",
+      "theirs_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 2\n\tz := 30\n\treturn x + y + z\n}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 0
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nfunc run() int {\n\tx := 10\n\ty := 2\n\tz := 30\n\treturn x + y + z\n}\n",
+        "decisions": [
+          {
+            "path": "/function:run",
+            "level": "declarations",
+            "rule": "descend"
+          },
+          {
+            "path": "/function:run",
+            "level": "statements",
+            "child": "x := 1",
+            "rule": "changed_in_ours"
+          },
+          {
+            "path": "/function:run",
+            "level": "statements",
+            "child": "z := 3",
+            "rule": "changed_in_theirs"
+          }
+        ],
+        "reparse_after_render": true,
+        "equals_baseline": true
+      }
+    },
+    {
+      "case_id": "same-function-adjacent-statements",
+      "mode": "three_way",
+      "why": "Adjacent statements are still different children.",
+      "base_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 2\n\tz := 3\n\treturn x + y + z\n}\n",
+      "ours_source": "package main\n\nfunc run() int {\n\tx := 10\n\ty := 2\n\tz := 3\n\treturn x + y + z\n}\n",
+      "theirs_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 20\n\tz := 3\n\treturn x + y + z\n}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nfunc run() int {\n\tx := 10\n\ty := 20\n\tz := 3\n\treturn x + y + z\n}\n",
+        "decisions": [
+          {
+            "path": "/function:run",
+            "level": "declarations",
+            "rule": "descend"
+          },
+          {
+            "path": "/function:run",
+            "level": "statements",
+            "child": "x := 1",
+            "rule": "changed_in_ours"
+          },
+          {
+            "path": "/function:run",
+            "level": "statements",
+            "child": "y := 2",
+            "rule": "changed_in_theirs"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "same-statement-conflict-is-scoped",
+      "mode": "three_way",
+      "why": "One statement changed differently on both sides. Only that statement conflicts; theirs' edit to another function still lands.",
+      "base_source": "package main\n\nfunc left() int {\n\treturn 1\n}\n\nfunc right() int {\n\tx := 1\n\treturn x\n}\n",
+      "ours_source": "package main\n\nfunc left() int {\n\treturn 1\n}\n\nfunc right() int {\n\tx := 2\n\treturn x\n}\n",
+      "theirs_source": "package main\n\nfunc left() int {\n\treturn 5\n}\n\nfunc right() int {\n\tx := 3\n\treturn x\n}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "path": "/function:right",
+            "level": "tokens",
+            "kind": "edit_edit",
+            "base": "1",
+            "ours": "2",
+            "theirs": "3"
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "\treturn 5\n",
+          "func right() int {\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "unordered-group-insertions-at-one-position",
+      "mode": "three_way",
+      "why": "An import block is declared unordered, so two insertions at one position are both kept. The profile's order policy places them.",
+      "base_source": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc main() {}\n",
+      "ours_source": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {}\n",
+      "theirs_source": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {}\n",
+        "decisions": [
+          {
+            "path": "/import_block/\"os\"",
+            "level": "import_specs",
+            "rule": "added_in_ours"
+          },
+          {
+            "path": "/import_block/\"strings\"",
+            "level": "import_specs",
+            "rule": "added_in_theirs"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "ordered-group-insertions-at-one-position",
+      "mode": "three_way",
+      "why": "The same shape in a const block that uses iota. The profile declares it ordered, because position sets the value.",
+      "base_source": "package main\n\nconst (\n\tRed = iota\n\tGreen\n)\n",
+      "ours_source": "package main\n\nconst (\n\tRed = iota\n\tGreen\n\tBlue\n)\n",
+      "theirs_source": "package main\n\nconst (\n\tRed = iota\n\tGreen\n\tCyan\n)\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "path": "/const_block",
+            "level": "const_specs",
+            "kind": "insert_insert",
+            "ours": [
+              "Blue"
+            ],
+            "theirs": [
+              "Cyan"
+            ]
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "\tRed = iota\n",
+          "\tGreen\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "duplicate-identity-pairs-by-occurrence",
+      "mode": "three_way",
+      "why": "Two children share an identity. They pair by occurrence, first with first.",
+      "base_source": "package main\n\nfunc init() {\n\tregister(1)\n}\n\nfunc init() {\n\tregister(2)\n}\n",
+      "ours_source": "package main\n\nfunc init() {\n\tregister(1)\n}\n\nfunc init() {\n\tregister(20)\n}\n",
+      "theirs_source": "package main\n\nfunc init() {\n\tregister(10)\n}\n\nfunc init() {\n\tregister(2)\n}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 0
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nfunc init() {\n\tregister(10)\n}\n\nfunc init() {\n\tregister(20)\n}\n",
+        "decisions": [
+          {
+            "path": "/function:init#1",
+            "level": "declarations",
+            "rule": "changed_in_theirs"
+          },
+          {
+            "path": "/function:init#2",
+            "level": "declarations",
+            "rule": "changed_in_ours"
+          }
+        ],
+        "reparse_after_render": true,
+        "equals_baseline": true
+      }
+    },
+    {
+      "case_id": "delete-versus-edit-is-scoped",
+      "mode": "three_way",
+      "why": "One side removes a function the other edits. The conflict is that function.",
+      "base_source": "package main\n\nfunc keep() {}\n\nfunc gone() int {\n\treturn 1\n}\n\nfunc tail() {}\n",
+      "ours_source": "package main\n\nfunc keep() {}\n\nfunc tail() {}\n",
+      "theirs_source": "package main\n\nfunc keep() {}\n\nfunc gone() int {\n\treturn 2\n}\n\nfunc tail() int {\n\treturn 0\n}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": false,
+        "conflict_count": 1,
+        "conflicts": [
+          {
+            "path": "/function:gone",
+            "level": "declarations",
+            "kind": "delete_edit"
+          }
+        ],
+        "must_contain_outside_conflicts": [
+          "func keep() {}\n",
+          "func tail() int {\n"
+        ],
+        "decisions": []
+      }
+    },
+    {
+      "case_id": "independent-additions-keep-their-gaps",
+      "mode": "three_way",
+      "why": "Each side adds a function. Every added child brings the blank-line gap it owns.",
+      "base_source": "package main\n\nfunc keep() {}\n",
+      "ours_source": "package main\n\nfunc keep() {}\n\nfunc ours() {}\n",
+      "theirs_source": "package main\n\nfunc keep() {}\n\nfunc theirs() {}\n",
+      "baseline": {
+        "provider": "git_merge_file",
+        "conflict_count": 1
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nfunc keep() {}\n\nfunc ours() {}\n\nfunc theirs() {}\n",
+        "decisions": [
+          {
+            "path": "/function:ours",
+            "level": "declarations",
+            "rule": "added_in_ours"
+          },
+          {
+            "path": "/function:theirs",
+            "level": "declarations",
+            "rule": "added_in_theirs"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    },
+    {
+      "case_id": "two-way-descends-before-preference",
+      "mode": "two_way",
+      "why": "Template and destination differ inside one function. The walk descends to the statement that differs; the preference decides only there, and the template-only function is added.",
+      "template_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 2\n\tz := 3\n\treturn x + y + z\n}\n\nfunc added() {}\n",
+      "destination_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 20\n\tz := 3\n\treturn x + y + z\n}\n",
+      "options": {
+        "preference": "destination",
+        "add_template_only_nodes": true
+      },
+      "expected": {
+        "ok": true,
+        "conflict_count": 0,
+        "expected_source": "package main\n\nfunc run() int {\n\tx := 1\n\ty := 20\n\tz := 3\n\treturn x + y + z\n}\n\nfunc added() {}\n",
+        "decisions": [
+          {
+            "path": "/function:run",
+            "level": "declarations",
+            "rule": "descend"
+          },
+          {
+            "path": "/function:run",
+            "level": "tokens",
+            "child": "2",
+            "rule": "preference_destination"
+          },
+          {
+            "path": "/function:added",
+            "level": "declarations",
+            "rule": "template_only_added"
+          }
+        ],
+        "reparse_after_render": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "json_merge2_written_separator",
+  "category": "json_common_merge2",
+  "call": "json_common_merge2",
+  "description": "Neither source has a comma to copy: the member that gains a sibling gains the separator its group declares.",
+  "input": {
+    "dialect": "json",
+    "incoming": "{\"x\":{\"add\":2}}",
+    "current": "{\"x\":{\"keep\":1}}"
+  },
+  "assertions": [
+    {
+      "type": "equals",
+      "field": "ok",
+      "value": true
+    },
+    {
+      "type": "equals",
+      "field": "output",
+      "value": "{\"x\":{\"add\":2,\"keep\":1}}"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
+    }
+  ]
+}

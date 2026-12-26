@@ -14,5 +14,10 @@
       "field": "ok",
       "value": false
     }
-  ]
+  ],
+  "expected_merge": {
+    "outcome": "clean",
+    "warning": "parse_error",
+    "note": "An input the parser rejects is merged as text (slice 1058)."
+  }
 }

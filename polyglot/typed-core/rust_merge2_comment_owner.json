@@ -8,6 +8,6 @@
   },
   "expected": {
     "ok": true,
-    "output": "/// destination docs\npub fn shared() {}\n/// added docs\npub fn added() {}\n"
+    "output": "/// destination docs\npub fn shared() {}\n\n/// added docs\npub fn added() {}\n"
   }
 }

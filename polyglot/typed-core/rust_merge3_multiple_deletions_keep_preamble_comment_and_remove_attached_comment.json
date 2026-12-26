@@ -9,7 +9,7 @@
   },
   "expected": {
     "outcome": "clean",
-    "output": "// Retiring one.\n\n/// Following owner.\nfn following() { 2 }\n",
+    "output": "// Retiring one.\n\n// Retiring two.\n\n/// Following owner.\nfn following() { 2 }\n",
     "ruby_native": {
       "ok": false,
       "diagnostic_category": "merge_conflict"
@@ -21,7 +21,7 @@
       },
       "rust_syn": {
         "ok": true,
-        "output": "// Retiring one.\n\n/// Following owner.\nfn following() { 2 }\n"
+        "output": "// Retiring one.\n\n// Retiring two.\n\n/// Following owner.\nfn following() { 2 }\n"
       }
     }
   }

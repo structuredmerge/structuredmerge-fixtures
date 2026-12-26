@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Rust merge expectations follow the recursive walk (spec slice 1061). Blank lines a side wrote are kept (`rust_merge3_two_tip_additions`, `rust_merge3_block_doc_two_tip_additions`, `rust_merge3_addition_with_crate_docs`, `rust_merge2_comment_owner`, `rust_merge2_block_doc_comment_owner`); a group does not end with a blank line no side ended it with (`rust_merge3_owner_membership_change_with_independent_edit`); reorders on both sides merge instead of conflicting (`rust_merge3_two_sided_owner_reorder_boundary`, `rust_merge3_reorder_crossed_gap_boundary`); a comment a side kept after removing its item stays (`rust_merge3_multiple_deletions_keep_preamble_comment_and_remove_attached_comment`); a template-only item follows its template sibling instead of going to the end (`rust/slice-108-merge/module-merge.json`, `rust/slice-118-native/module-parity.json`); a conflict review is scoped to the changed line (`rust_merge3_conflict`, Rust backends only); an input the parser rejects is merged as text (`rust_merge3_malformed_owner` gains `expected_merge`); tree-sitter merges a foreign module (`rust_parser_owner_profile_failure_boundary`). `ruby_native` expectations are not changed.
+
 - Go two-way merge places a template-only declaration after the template sibling before it instead of at the end of the file (spec slice 1059): `go/slice-112-merge/module-merge.json` now expects `FormatName` before `Greet`, as in the template, after the destination's last import. **Implementations that append template-only declarations no longer conform.**
 
 - Go `merge2` adds an import the incoming source brings: `polyglot/typed-core/go_merge2_import_rejected.json` is renamed `go_merge2_import_added.json` and now expects the merged output instead of a refusal.

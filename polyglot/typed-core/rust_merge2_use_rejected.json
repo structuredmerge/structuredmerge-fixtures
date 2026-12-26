@@ -2,7 +2,7 @@
   "id": "rust_merge2_use_rejected",
   "category": "rust_common_merge2",
   "call": "rust_common_merge2",
-  "description": "Shared typed Rust merge2: merge2_use_rejected",
+  "description": "An incoming use and item the current source lacks are added; the uses need not agree.",
   "input": {
     "incoming": "use std::io;\nfn g() {}\n",
     "current": "use std::fmt;\nfn f() {}\n"
@@ -11,12 +11,17 @@
     {
       "type": "equals",
       "field": "ok",
-      "value": false
+      "value": true
     },
     {
       "type": "equals",
       "field": "output",
-      "value": null
+      "value": "use std::io;\nfn g() {}\nuse std::fmt;\nfn f() {}\n"
+    },
+    {
+      "type": "equals",
+      "field": "verification.output_reparsed",
+      "value": true
     }
   ]
 }

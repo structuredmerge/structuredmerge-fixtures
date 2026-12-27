@@ -3,6 +3,6 @@
   "destination": "import os\nimport sys\n\ndef format_name(name):\n    return name\n",
   "expected": {
     "ok": true,
-    "output": "import os\nimport sys\n\ndef format_name(name):\n    return name\n\nclass Greeter:\n    pass\n"
+    "output": "import os\nimport sys\n\nclass Greeter:\n    pass\n\ndef format_name(name):\n    return name\n"
   }
 }

@@ -4,6 +4,6 @@
   "destination": "[package]\ntags = [\"destination\"]\nversion = \"0.2.0\"\n\n[package.meta]\nauthors = [\"pb\"]\nrelease = true\n",
   "expected": {
     "ok": true,
-    "output": "title = \"Structured Merge\"\n\n[package]\nname = \"structuredmerge\"\ntags = [\"destination\"]\nversion = \"0.2.0\"\n\n[package.meta]\nauthors = [\"pb\"]\nenabled = false\nrelease = true\n"
+    "output": "title = \"Structured Merge\"\n\n[package]\nname = \"structuredmerge\"\ntags = [\"destination\"]\nversion = \"0.2.0\"\n\n[package.meta]\nenabled = false\nauthors = [\"pb\"]\nrelease = true\n"
   }
 }

@@ -4,6 +4,7 @@
   "destination": "class Greeter\n  protected\n\n  def secret\n    :secret\n  end\nend\n",
   "expected": {
     "ok": true,
-    "output": "class Greeter\n  protected\n\n  def secret\n    :secret\n  end\n\n  def normalize(name)\n    name.to_s.strip\n  end\nend\n"
+    "output": "class Greeter\n  protected\n\n  def secret\n    :secret\n  end\n\n  def normalize(name)\n    name.to_s.strip\n  end\nend\n",
+    "recursive_output": "class Greeter\n  protected\n\n  def normalize(name)\n    name.to_s.strip\n  end\n\n  def secret\n    :secret\n  end\nend\n"
   }
 }

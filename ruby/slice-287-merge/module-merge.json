@@ -4,6 +4,7 @@
   "destination": "require \"set\"\n\n# Greets callers from the destination.\nclass Greeter\n  def call(name)\n    name.upcase\n  end\nend\n\ndef helper(name)\nend\n",
   "expected": {
     "ok": true,
-    "output": "require \"set\"\n\n# Greets callers from the destination.\nclass Greeter\n  def call(name)\n    name.upcase\n  end\nend\n\ndef helper(name)\nend\n\ndef greet(name)\nend\n"
+    "output": "require \"set\"\n\n# Greets callers from the destination.\nclass Greeter\n  def call(name)\n    name.upcase\n  end\nend\n\ndef helper(name)\nend\n\ndef greet(name)\nend\n",
+    "recursive_output": "require \"json\"\n\nrequire \"set\"\n\n# Greets callers from the destination.\nclass Greeter\n  def call(name)\n    name.upcase\n  end\nend\n\ndef greet(name)\nend\n\ndef helper(name)\nend\n"
   }
 }

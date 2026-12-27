@@ -4,6 +4,7 @@
   "destination": "class Greeter\n  private\n\n  def secret\n    :secret\n  end\nend\n",
   "expected": {
     "ok": true,
-    "output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\n  private\n\n  def secret\n    :secret\n  end\nend\n"
+    "output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n\n  private\n\n  def secret\n    :secret\n  end\nend\n",
+    "recursive_output": "class Greeter\n  def greet(name)\n    \"Hello #{name}\"\n  end\n  private\n\n  def secret\n    :secret\n  end\nend\n"
   }
 }

@@ -31,6 +31,6 @@
     ],
     "merge_template": "package main\n\n// New type group.\ntype (\n\tAdded int\n\tShared string\n)\n\n// New variables.\nvar (\n\tNewLeft, NewRight = 7, 8\n)\n",
     "merge_destination": "package main\n\n// Existing type group.\ntype (\n\tShared bool\n\tKept float64\n)\n",
-    "merge_output": "// Existing type group.\ntype (\n\tShared bool\n\tKept float64\n)\n\n// New type group.\ntype (\n\tAdded int\n\tShared string\n)\n\n// New variables.\nvar (\n\tNewLeft, NewRight = 7, 8\n)\n"
+    "merge_output": "package main\n\n// Existing type group.\ntype (\n\tAdded int\n\tShared bool\n\tKept float64\n)\n\n// New variables.\nvar (\n\tNewLeft, NewRight = 7, 8\n)\n"
   }
 }

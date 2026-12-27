@@ -37,6 +37,6 @@
     ],
     "merge_template": "package main\n\n// Template Alpha.Read.\nfunc (a Alpha) Read() string { return \"template\" }\n\n// Added method.\nfunc (b Beta) Write() {}\n",
     "merge_destination": "package main\n\n// Destination Alpha.Read.\nfunc (a Alpha) Read() string { return \"destination\" }\n",
-    "merge_output": "// Destination Alpha.Read.\nfunc (a Alpha) Read() string { return \"destination\" }\n\n// Added method.\nfunc (b Beta) Write() {}\n"
+    "merge_output": "package main\n\n// Destination Alpha.Read.\nfunc (a Alpha) Read() string { return \"destination\" }\n\n// Added method.\nfunc (b Beta) Write() {}\n"
   }
 }

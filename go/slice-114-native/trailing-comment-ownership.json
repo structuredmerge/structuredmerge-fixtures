@@ -8,7 +8,7 @@
     ],
     "merge_template": "package main\n\n// Added declaration.\nfunc Added() {}\n",
     "merge_destination": "package main\n\nfunc Existing() {} // Existing keeps this trailing comment.\n",
-    "merge_output": "func Existing() {} // Existing keeps this trailing comment.\n\n// Added declaration.\nfunc Added() {}\n",
+    "merge_output": "package main\n\n// Added declaration.\nfunc Added() {}\n\nfunc Existing() {} // Existing keeps this trailing comment.\n",
     "declaration_line_ranges": [
       [
         3,

@@ -30,7 +30,7 @@
 
 ### Added
 
-- Add recursive-walk expectations for the Rust Ruby merge entry point. Keep the recorded outputs for the Ruby gems’ existing merge engines.
+- Use one expected output for Ruby merges and template callbacks, based on the recursive walk.
 
 - Add `ruby_merge2_addition_gap` and `ruby_merge2_addition_gap_destination_only`: a member the template adds above a current member that has no blank line above it brings the blank line that followed it in the template.
 - Add `json_merge2_written_separator` and `json_merge3_written_separator`: no source has a comma to copy, and the merge writes the one the group declares.

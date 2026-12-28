@@ -10,7 +10,7 @@
 
 - **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has.
 
-- **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section or paragraph only the template has goes after its template sibling, not at the end.
+- **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section or paragraph only the template has goes after its template sibling, not at the end. The template tree fixtures (diagnostics slices 345, 346 and 349) follow the same merge.
 
 - JSON and Git-JSON common merges are the recursive walk's results. `git_conflict_absent` and `git_conflict_overlap` show a conflict on a one-line object as that line in a scoped review block (the overlap case is one rendered conflict, not two unrendered ones); `git_conflict_mixed` merges theirs' change outside the conflict block; `git_conflict_custom` reports `outside_conflicts: merged`. `json_duplicate_object_keys`: the Rust profile's `merge2` pairs a name written twice by occurrence and succeeds, and its `merge3` conflict is the line (`/`). `conformance/cli-v1/typed-git.json`: `ours-parse-error` is merged as text and is a conflict (driver exit 1), not an error.
 

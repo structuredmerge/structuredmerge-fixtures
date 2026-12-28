@@ -34,7 +34,7 @@
     ],
     "apply_result": {
       "result_files": {
-        "README.md": "# demo\n\n## Usage\nRun it\n"
+        "README.md": "# demo\nBy Example Author\n\n## Usage\nRun it\n"
       },
       "created_paths": [],
       "updated_paths": [

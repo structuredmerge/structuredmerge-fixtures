@@ -8,11 +8,13 @@
 
 ### Changed
 
+- The three-way fixtures under `polyglot/typed-core` hold one expected result each. The per-host results (`ruby_native_expected`, `rust_host_expected`, `rust_host`, `ruby_native*`) are gone, and `expected_conflicted_output` is a string. Two stale expectations now follow the walk: `rust_merge3_two_tip_owner_removals` ends without a blank line, and `rust_merge3_comment_rehome_on_owner_deletion_with_independent_edit` merges cleanly.
+
 - **Behaviour change:** `java/slice-104-merge/module-merge.json` keeps the import only the template has, as every other language does. `capability_inventory` counts 19 operation profiles: C, C++, C#, Java, JavaScript, text and YAML documents are new.
 
 - **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has.
 
-- **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section or paragraph only the template has goes after its template sibling, not at the end. The template tree fixtures (diagnostics slices 345, 346 and 349) follow the same merge.
+- **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section only the template has goes after its template sibling, not at the end. Text paragraphs that differ in one place are one paragraph changed on both sides, so the destination's stands and `Template only` is no longer added. The template tree fixtures (diagnostics slices 345, 346 and 349) follow the same merge.
 
 - JSON and Git-JSON common merges are the recursive walk's results. `git_conflict_absent` and `git_conflict_overlap` show a conflict on a one-line object as that line in a scoped review block (the overlap case is one rendered conflict, not two unrendered ones); `git_conflict_mixed` merges theirs' change outside the conflict block; `git_conflict_custom` reports `outside_conflicts: merged`. `json_duplicate_object_keys`: the Rust profile's `merge2` pairs a name written twice by occurrence and succeeds, and its `merge3` conflict is the line (`/`). `conformance/cli-v1/typed-git.json`: `ours-parse-error` is merged as text and is a conflict (driver exit 1), not an error.
 

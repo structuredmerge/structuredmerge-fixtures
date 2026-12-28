@@ -1666,7 +1666,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ]
@@ -1675,7 +1675,7 @@
           "backend": "go-parser",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],
@@ -1691,7 +1691,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             },
             {
@@ -1704,7 +1704,7 @@
           "backend": "kreuzberg-language-pack",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],
@@ -1719,7 +1719,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ]
@@ -1728,7 +1728,7 @@
           "backend": "syn",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],
@@ -1743,7 +1743,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ]
@@ -1752,7 +1752,7 @@
           "backend": "native",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],
@@ -1767,7 +1767,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ]
@@ -1776,7 +1776,7 @@
           "backend": "typescript-compiler",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],
@@ -1791,7 +1791,7 @@
           ],
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ]
@@ -1800,7 +1800,7 @@
           "backend": "native",
           "supported_policies": [
             {
-              "name": "destination_wins_array",
+              "name": "destination_preferred_array",
               "surface": "array"
             }
           ],

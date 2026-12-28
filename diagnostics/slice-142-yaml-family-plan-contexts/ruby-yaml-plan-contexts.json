@@ -3,12 +3,12 @@
     "family_profile": {
       "family": "yaml",
       "supported_dialects": ["yaml"],
-      "supported_policies": [{ "surface": "array", "name": "destination_wins_array" }]
+      "supported_policies": [{ "surface": "array", "name": "destination_preferred_array" }]
     },
     "feature_profile": {
       "backend": "psych",
       "supports_dialects": true,
-      "supported_policies": [{ "surface": "array", "name": "destination_wins_array" }]
+      "supported_policies": [{ "surface": "array", "name": "destination_preferred_array" }]
     }
   }
 }

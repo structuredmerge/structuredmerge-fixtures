@@ -58,7 +58,7 @@
         "reference/jsonc-merge/spec/fixtures/reproducible/02_recursive_keyed_array_object_comments"
       ],
       "current_fixtures": [],
-      "status": "missing_fixture_and_conflicts_with_current_destination_wins_array_policy"
+      "status": "missing_fixture_and_conflicts_with_current_destination_preferred_array_policy"
     },
     {
       "id": "jsonc-removal-mode-comment-promotion",

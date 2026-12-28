@@ -17,7 +17,7 @@
     ]
   },
   "current_policy": {
-    "name": "destination_wins_array",
+    "name": "destination_preferred_array",
     "behavior": [
       "preserve destination array as a whole when template and destination both define an array",
       "do not append template elements",

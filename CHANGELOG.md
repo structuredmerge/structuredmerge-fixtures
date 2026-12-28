@@ -8,6 +8,8 @@
 
 ### Changed
 
+- **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has.
+
 - JSON and Git-JSON common merges are the recursive walk's results. `git_conflict_absent` and `git_conflict_overlap` show a conflict on a one-line object as that line in a scoped review block (the overlap case is one rendered conflict, not two unrendered ones); `git_conflict_mixed` merges theirs' change outside the conflict block; `git_conflict_custom` reports `outside_conflicts: merged`. `json_duplicate_object_keys`: the Rust profile's `merge2` pairs a name written twice by occurrence and succeeds, and its `merge3` conflict is the line (`/`). `conformance/cli-v1/typed-git.json`: `ours-parse-error` is merged as text and is a conflict (driver exit 1), not an error.
 
 - Python common merges are the recursive walk's results: `python_common_merge2_reordered_anchors` succeeds and adds `b = 2` after `a`; `python_common_merge2_insert` reports no `changes` (the walk reports what it copied as source segments).

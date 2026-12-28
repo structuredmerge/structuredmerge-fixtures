@@ -210,7 +210,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       },
@@ -220,7 +220,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       }
@@ -234,7 +234,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       },
@@ -244,7 +244,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       }
@@ -258,7 +258,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       },
@@ -268,7 +268,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       }
@@ -282,7 +282,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       },
@@ -292,7 +292,7 @@
         "supported_policies": [
           {
             "surface": "array",
-            "name": "destination_wins_array"
+            "name": "destination_preferred_array"
           }
         ]
       }
@@ -321,7 +321,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -330,7 +330,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -363,7 +363,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -372,7 +372,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -405,7 +405,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -414,7 +414,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -466,7 +466,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -475,7 +475,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -508,7 +508,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -517,7 +517,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -550,7 +550,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -559,7 +559,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -592,7 +592,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -601,7 +601,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -654,7 +654,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -663,7 +663,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -696,7 +696,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -705,7 +705,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -738,7 +738,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -747,7 +747,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -799,7 +799,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -808,7 +808,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -841,7 +841,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -850,7 +850,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],
@@ -883,7 +883,7 @@
                 ],
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ]
@@ -892,7 +892,7 @@
                 "backend": "kreuzberg-language-pack",
                 "supported_policies": [
                   {
-                    "name": "destination_wins_array",
+                    "name": "destination_preferred_array",
                     "surface": "array"
                   }
                 ],

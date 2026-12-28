@@ -50,7 +50,7 @@
         "fixtures/yaml/slice-99-merge/mapping-merge.json",
         "fixtures/diagnostics/slice-95-yaml-family-feature-profile/yaml-feature-profile.json"
       ],
-      "status": "fixture_backed_as_destination_wins_array_policy"
+      "status": "fixture_backed_as_destination_preferred_array_policy"
     },
     {
       "id": "backend-plurality",

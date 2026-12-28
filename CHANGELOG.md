@@ -8,6 +8,8 @@
 
 ### Changed
 
+- **Behaviour change:** `java/slice-104-merge/module-merge.json` keeps the import only the template has, as every other language does. `capability_inventory` counts 19 operation profiles: C, C++, C#, Java, JavaScript, text and YAML documents are new.
+
 - **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has.
 
 - **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section or paragraph only the template has goes after its template sibling, not at the end. The template tree fixtures (diagnostics slices 345, 346 and 349) follow the same merge.
@@ -33,6 +35,8 @@
 - Recursive merge cases (spec slice 1057): every conflict case now gives what base, ours and theirs hold as exact text (`null` when absent) and `review`, the exact conflict review text. `must_contain_outside_conflicts` is removed in favour of it. `same-token-conflict` and `same-statement-conflict-is-scoped` report level `lines`: a conflict is never smaller than a line. `polyglot/typed-core/go_merge3_conflict.json` `rust_host` is the scoped review, and the descriptions of two Go deletion cases say what the Rust host now does.
 
 ### Added
+
+- Add `include-guard-merge.json` (C, C++) and `namespace-merge.json` (C++, C#): a template's function, `using` or overload is added inside the include guard, `#ifdef` branch, namespace, linkage block or class it was written in.
 
 - Use one expected output for Ruby merges and template callbacks, based on the recursive walk.
 

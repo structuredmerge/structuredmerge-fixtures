@@ -1,0 +1,9 @@
+{
+  "name": "namespace_merge",
+  "template": "namespace shapes {\n\nclass Shape {\npublic:\n  int area() const;\n  int area(int scale) const;\n\nprivate:\n  int width_;\n};\n\nint count();\n\n}\n\nextern \"C\" {\nint shape_count(void);\nint shape_area(void);\n}\n",
+  "destination": "namespace shapes {\n\nclass Shape {\npublic:\n  int area() const;\n  int perimeter() const;\n};\n\n}\n\nextern \"C\" {\nint shape_count(void);\n}\n",
+  "expected": {
+    "ok": true,
+    "output": "namespace shapes {\n\nclass Shape {\npublic:\n  int area() const;\n  int area(int scale) const;\n\n  int perimeter() const;\n\nprivate:\n  int width_;\n};\n\nint count();\n\n}\n\nextern \"C\" {\nint shape_count(void);\nint shape_area(void);\n}\n"
+  }
+}

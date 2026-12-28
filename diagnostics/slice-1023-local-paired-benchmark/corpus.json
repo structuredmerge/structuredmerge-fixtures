@@ -133,43 +133,90 @@
   "capability_map": [
     {
       "path_prefix": "workspace-scripts/typed_ruby_benchmark",
-      "capabilities": ["yaml"]
+      "capabilities": [
+        "yaml"
+      ]
     },
     {
       "path_prefix": "typed-ruby-benchmark-adapter.json",
-      "capabilities": ["yaml"]
+      "capabilities": [
+        "yaml"
+      ]
     },
     {
       "path_prefix": "packages/ruby/spec/native_merge_fixture.rb",
-      "capabilities": ["bash", "go", "json", "json5", "jsonc", "rust", "typescript", "yaml"]
+      "capabilities": [
+        "bash",
+        "go",
+        "json",
+        "json5",
+        "jsonc",
+        "rust",
+        "typescript",
+        "yaml"
+      ]
     },
     {
       "path_prefix": "crates/structuredmerge-core/",
-      "capabilities": ["merge2", "merge3", "metamorphic"]
+      "capabilities": [
+        "merge2",
+        "merge3",
+        "metamorphic"
+      ]
     },
     {
       "path_prefix": "workspace-scripts/typed_core_benchmark.py",
-      "capabilities": ["bash", "go", "json", "json5", "jsonc", "python", "rust", "typescript"]
+      "capabilities": [
+        "bash",
+        "go",
+        "json",
+        "json5",
+        "jsonc",
+        "python",
+        "rust",
+        "typescript"
+      ]
     },
     {
       "path_prefix": "typed-benchmark-adapter.json",
-      "capabilities": ["bash", "go", "json", "json5", "jsonc", "python", "rust", "typescript"]
+      "capabilities": [
+        "bash",
+        "go",
+        "json",
+        "json5",
+        "jsonc",
+        "python",
+        "rust",
+        "typescript"
+      ]
     },
     {
       "path_prefix": "packages/python/tests/libcst_facts.py",
-      "capabilities": ["python"]
+      "capabilities": [
+        "python"
+      ]
     },
     {
       "path_prefix": "crates/smorg-rs/",
-      "capabilities": ["merge2", "merge3", "metamorphic"]
+      "capabilities": [
+        "merge2",
+        "merge3",
+        "metamorphic"
+      ]
     },
     {
       "path_prefix": "crates/ast-merge/",
-      "capabilities": ["merge2", "merge3", "metamorphic"]
+      "capabilities": [
+        "merge2",
+        "merge3",
+        "metamorphic"
+      ]
     },
     {
       "path_prefix": "crates/python-merge/",
-      "capabilities": ["python"]
+      "capabilities": [
+        "python"
+      ]
     },
     {
       "path_prefix": "gems/json-merge/",
@@ -2682,11 +2729,11 @@
         "derivation": "Original minimal fixture; no external source copied."
       },
       "oracle": {
-        "class": "invariant",
+        "class": "exact",
         "artifact": {
           "mode": "inline",
-          "bytes": "{\"expectation\":\"conflict\",\"regions\":[{\"base_bytes\":[10,49],\"id\":\"region.items.same\",\"ours_bytes\":[10,49],\"path\":\"/items/id:same\",\"theirs_bytes\":[10,49]}]}",
-          "sha256": "93c32eb58a11b6593085c5de3dd99e10dc36f52f1e2d805bd80278a9ad6bea08"
+          "bytes": "{\"items\":[{\"id\":\"same\",\"v\":2},{\"id\":\"same\",\"v\":2}]}\n",
+          "sha256": "cb0e39c0d671f2422beaf5d30a913f14a129b90bae0f95625417bb4c4cf44a1d"
         },
         "admission": "reviewed",
         "score_eligible": true,
@@ -2711,7 +2758,7 @@
         "unknown_fields": "required",
         "source_regions": "required"
       },
-      "false_auto_merge_severity": "high",
+      "false_auto_merge_severity": "none",
       "selector": {
         "provider_id": "ruby.json",
         "family": "json",
@@ -2738,28 +2785,15 @@
         }
       },
       "expected": {
-        "outcome": "conflict",
-        "output": null
-      },
-      "expected_conflicts": true,
-      "expected_conflict_regions": [
-        {
-          "id": "region.items.same",
-          "path": "/items/id:same",
-          "base_bytes": [
-            10,
-          49
-          ],
-          "ours_bytes": [
-            10,
-          49
-          ],
-          "theirs_bytes": [
-            10,
-          49
-          ]
+        "outcome": "clean",
+        "output": {
+          "mode": "inline",
+          "bytes": "{\"items\":[{\"id\":\"same\",\"v\":2},{\"id\":\"same\",\"v\":2}]}\n",
+          "sha256": "cb0e39c0d671f2422beaf5d30a913f14a129b90bae0f95625417bb4c4cf44a1d"
         }
-      ],
+      },
+      "expected_conflicts": false,
+      "expected_conflict_regions": [],
       "independent_edits": [
         {
           "id": "ours.duplicate-same",

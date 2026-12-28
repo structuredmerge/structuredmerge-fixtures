@@ -1,0 +1,9 @@
+{
+  "name": "include_guard_merge",
+  "template": "#ifndef A_H\n#define A_H\n\nint add(int a, int b);\nint max(int a, int b);\n\n#ifdef FAST\nint fast_add(int a, int b);\nint fast_max(int a, int b);\n#else\nint slow_add(int a, int b);\n#endif\n\n#endif\n",
+  "destination": "#ifndef A_H\n#define A_H\n\nint add(int left, int right);\n\n#ifdef FAST\nint fast_add(int a, int b);\n#else\nint slow_add(int a, int b);\n#endif\n\n#endif\n",
+  "expected": {
+    "ok": true,
+    "output": "#ifndef A_H\n#define A_H\n\nint add(int left, int right);\nint max(int a, int b);\n\n#ifdef FAST\nint fast_add(int a, int b);\nint fast_max(int a, int b);\n#else\nint slow_add(int a, int b);\n#endif\n\n#endif\n"
+  }
+}

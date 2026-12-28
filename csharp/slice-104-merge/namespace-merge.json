@@ -1,0 +1,9 @@
+{
+  "name": "namespace_merge",
+  "template": "namespace Shapes\n{\n    using System;\n    using System.Text;\n\n    public class Shape\n    {\n        public int Area(int scale) => scale;\n        public int Area(string scale) => 0;\n    }\n}\n",
+  "destination": "namespace Shapes\n{\n    using System;\n\n    public class Shape\n    {\n        public int Area(int factor) => factor * 2;\n    }\n}\n",
+  "expected": {
+    "ok": true,
+    "output": "namespace Shapes\n{\n    using System;\n    using System.Text;\n\n    public class Shape\n    {\n        public int Area(int factor) => factor * 2;\n        public int Area(string scale) => 0;\n    }\n}\n"
+  }
+}

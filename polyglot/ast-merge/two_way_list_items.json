@@ -97,6 +97,14 @@
       "template_preferred": ["a", "b", "a"]
     },
     {
+      "id": "repeated_items_pair_by_occurrence_when_reordered",
+      "description": "The destination's a is the first of the template's, though the second would keep the order.",
+      "template": ["a", "b", "a"],
+      "destination": ["b", "a"],
+      "destination_preferred": ["b", "a", "a"],
+      "template_preferred": ["b", "a", "a"]
+    },
+    {
       "id": "empty_destination_takes_all",
       "template": ["a", "b"],
       "destination": [],

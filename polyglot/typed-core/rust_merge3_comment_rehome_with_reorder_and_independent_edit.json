@@ -9,21 +9,6 @@
   },
   "expected": {
     "outcome": "clean",
-    "output": "// Retiring owner.\n\n// C ordinary\nfn c() { 1 }\n/// B docs\nfn b() { 2 }\n",
-    "ruby_native": {
-      "ok": false,
-      "diagnostic_category": "merge_conflict"
-    },
-    "rust_host": {
-      "rust_tslp": {
-        "ok": false,
-        "diagnostic_code": "rust.membership_with_owner_edit",
-        "conflict_category": "ownership"
-      },
-      "rust_syn": {
-        "ok": true,
-        "output": "// Retiring owner.\n\n// C ordinary\nfn c() { 1 }\n/// B docs\nfn b() { 2 }\n"
-      }
-    }
+    "output": "// Retiring owner.\n\n// C ordinary\nfn c() { 1 }\n/// B docs\nfn b() { 2 }\n"
   }
 }

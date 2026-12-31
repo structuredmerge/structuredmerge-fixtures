@@ -2,17 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- `polyglot/ast-merge/two_way_list_items.json` says which items of a template's list a two-way merge adds. YAML, JSON, TOML and Ruby hold to the same cases: a missing item is added, an item the destination has elsewhere is not repeated, and where both sides hold an item of their own in one spot the preferred side's stands.
+
 ### Removed
 
 - **Breaking:** remove the ten `python_native_merge` and `yaml_native_merge` fixtures (`python_independent_assignments`, `python_byte_preservation`, `python_conflicting_assignment`, `python_unsupported_owner`, `python_native_syntax_failure`, `yaml_independent_entries`, `yaml_byte_preservation`, `yaml_conflicting_entry`, `yaml_unsupported_owner`, `yaml_native_syntax_failure`). Core no longer has `merge_python_declarations` or `merge_yaml_mapping`; the `python_common_*` and `yaml_common_*` fixtures cover the same merges through the common operation.
 
 ### Changed
 
+- **Behaviour change:** `yaml/slice-99-merge/mapping-merge.json` keeps the destination's `tags` again. The template's only tag stands where the destination has one of its own.
+
 - The three-way fixtures under `polyglot/typed-core` hold one expected result each. The per-host results (`ruby_native_expected`, `rust_host_expected`, `rust_host`, `ruby_native*`) are gone, and `expected_conflicted_output` is a string. Two stale expectations now follow the walk: `rust_merge3_two_tip_owner_removals` ends without a blank line, and `rust_merge3_comment_rehome_on_owner_deletion_with_independent_edit` merges cleanly.
 
 - **Behaviour change:** `java/slice-104-merge/module-merge.json` keeps the import only the template has, as every other language does. `capability_inventory` counts 19 operation profiles: C, C++, C#, Java, JavaScript, text and YAML documents are new.
 
-- **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has.
+- **Breaking:** the array policy a merge reports is `destination_preferred_array`, not `destination_wins_array`. The old name promised that a template never adds an element; the recursive walk keeps every destination element and adds the ones only the template has, except where the destination has its own in the same spot.
 
 - **Behaviour change:** `markdown/slice-286-merge/section-merge.json` and `text/slice-12-merge/match-driven-merge.json` follow the recursive walk: a section only the template has goes after its template sibling, not at the end. Text paragraphs that differ in one place are one paragraph changed on both sides, so the destination's stands and `Template only` is no longer added. The template tree fixtures (diagnostics slices 345, 346 and 349) follow the same merge.
 

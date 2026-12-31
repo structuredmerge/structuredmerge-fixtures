@@ -1,0 +1,122 @@
+{
+  "id": "two_way_list_items",
+  "contract": "two_way_list_items",
+  "description": "Which items of a template's list a two-way merge adds. Every family with lists holds to every case, on one line and on several: write each list in the family's syntax. template_preferred applies where the family takes that preference.",
+  "cases": [
+    {
+      "id": "missing_item_is_added",
+      "description": "The destination has nothing of its own in the spot.",
+      "template": ["a", "b"],
+      "destination": ["a"],
+      "destination_preferred": ["a", "b"],
+      "template_preferred": ["a", "b"]
+    },
+    {
+      "id": "missing_middle_item_is_added",
+      "description": "The item goes after the template item it follows.",
+      "template": ["a", "b", "c"],
+      "destination": ["a", "c"],
+      "destination_preferred": ["a", "b", "c"],
+      "template_preferred": ["a", "b", "c"]
+    },
+    {
+      "id": "contested_spot_keeps_the_destination",
+      "description": "Both hold an item of their own after a: the preferred side's stands.",
+      "template": ["a", "b"],
+      "destination": ["a", "c"],
+      "destination_preferred": ["a", "c"],
+      "template_preferred": ["a", "b"]
+    },
+    {
+      "id": "contested_spot_with_more_template_items",
+      "description": "The rule does not count items.",
+      "template": ["a", "b", "d"],
+      "destination": ["a", "c"],
+      "destination_preferred": ["a", "c"],
+      "template_preferred": ["a", "b", "d"]
+    },
+    {
+      "id": "nothing_shared_is_one_contested_spot",
+      "description": "No item is shared, so the whole list is one spot.",
+      "template": ["a", "b", "c"],
+      "destination": ["x"],
+      "destination_preferred": ["x"],
+      "template_preferred": ["a", "b", "c"]
+    },
+    {
+      "id": "license_is_not_added",
+      "description": "A template's default licence is not added to the licences a project chose.",
+      "template": ["MIT"],
+      "destination": ["AGPL-3.0-only"],
+      "destination_preferred": ["AGPL-3.0-only"],
+      "template_preferred": ["MIT"]
+    },
+    {
+      "id": "license_is_not_added_to_several",
+      "template": ["MIT"],
+      "destination": ["AGPL-3.0-only", "PolyForm-Small-Business-1.0.0"],
+      "destination_preferred": ["AGPL-3.0-only", "PolyForm-Small-Business-1.0.0"],
+      "template_preferred": ["MIT"]
+    },
+    {
+      "id": "one_spot_contested_another_free",
+      "description": "Each spot is decided on its own.",
+      "template": ["a", "b", "c", "d"],
+      "destination": ["a", "x", "c"],
+      "destination_preferred": ["a", "x", "c", "d"],
+      "template_preferred": ["a", "b", "c", "d"]
+    },
+    {
+      "id": "reordered_items_are_not_repeated",
+      "description": "An item the destination has elsewhere is the same item.",
+      "template": ["a", "b"],
+      "destination": ["b", "a"],
+      "destination_preferred": ["b", "a"],
+      "template_preferred": ["b", "a"]
+    },
+    {
+      "id": "rotated_items_are_not_repeated",
+      "template": ["a", "b", "c"],
+      "destination": ["c", "a", "b"],
+      "destination_preferred": ["c", "a", "b"],
+      "template_preferred": ["c", "a", "b"]
+    },
+    {
+      "id": "missing_item_beside_reordered_ones",
+      "template": ["a", "b", "c"],
+      "destination": ["b", "a"],
+      "destination_preferred": ["b", "a", "c"],
+      "template_preferred": ["b", "a", "c"]
+    },
+    {
+      "id": "repeated_items_pair_by_occurrence",
+      "description": "A list may say one thing twice: the second is missing.",
+      "template": ["a", "b", "a"],
+      "destination": ["a"],
+      "destination_preferred": ["a", "b", "a"],
+      "template_preferred": ["a", "b", "a"]
+    },
+    {
+      "id": "repeated_items_pair_by_occurrence_when_reordered",
+      "description": "The destination's a is the first of the template's, though the second would keep the order.",
+      "template": ["a", "b", "a"],
+      "destination": ["b", "a"],
+      "destination_preferred": ["b", "a", "a"],
+      "template_preferred": ["b", "a", "a"]
+    },
+    {
+      "id": "empty_destination_takes_all",
+      "template": ["a", "b"],
+      "destination": [],
+      "destination_preferred": ["a", "b"],
+      "template_preferred": ["a", "b"]
+    },
+    {
+      "id": "same_list_is_unchanged",
+      "template": ["a", "b"],
+      "destination": ["a", "b"],
+      "destination_preferred": ["a", "b"],
+      "template_preferred": ["a", "b"]
+    }
+  ]
+}
